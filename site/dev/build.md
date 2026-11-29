@@ -38,7 +38,7 @@ sha256sum dist/RVC-1.2.1-*.apk > dist/SHA256SUMS
 gh release create v1.2.1 -R makdren/RVC dist/RVC-1.2.1-*.apk dist/RVC-1.2.1-source.zip dist/update.json dist/SHA256SUMS
 ```
 
-В `notes.txt` строки, начинающиеся с `- `, попадают в окно подробностей обновления. На Windows запускайте скрипт с `PYTHONIOENCODING=utf-8`.
+В `notes.txt` строки, начинающиеся с `- `, попадают в окно подробностей обновления. Группируйте записи по теме внутри версии. Один пункт может включать несколько изменений, если они относятся к одной функции или сценарию. Используйте одинаковые пункты в релизе на GitHub, на сайте и в окне обновления. На Windows запускайте скрипт с `PYTHONIOENCODING=utf-8`.
 
 `versionCode` = `MAJOR × 10000 + MINOR × 100 + PATCH`.
 
