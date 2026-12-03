@@ -35,7 +35,7 @@ HWID и прочие заголовки устройства уходят **то
 | Ссылки открытым текстом, по одной на строку | `vless://…`, `hy2://…`, `awg://…` |
 | JSON-массив полных конфигураций Xray (Remnawave XRAY_JSON) | `[{"remarks":"🇩🇪 DE","outbounds":[…]}]` |
 | Одиночная конфигурация Xray | `{"inbounds":[…],"outbounds":[…]}` |
-| JSON sing-box с совместимыми исходящими серверами (Android 1.2.4+) | `{"outbounds":[{"type":"vless","tag":"DE","server":"vpn.example.com",…}]}` |
+| JSON sing-box с совместимыми исходящими серверами (Android 1.2.4+, Windows 1.1.7+) | `{"outbounds":[{"type":"vless","tag":"DE","server":"vpn.example.com",…}]}` |
 | `.conf` WireGuard / AmneziaWG целиком | `[Interface]` + `[Peer]` (можно в base64) |
 | JSON-контейнер AmneziaWG | `{"type":"amneziawg","servers":[{"name":"DE","config":"<base64url .conf>"}]}` |
 
