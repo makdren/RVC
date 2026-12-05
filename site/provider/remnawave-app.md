@@ -18,9 +18,9 @@ description: Добавьте RVC на страницу подписки Remnawa
 
 ## SVG-иконка RVC {#svg-icon}
 
-<img src="/images/rvc-remnawave.svg" width="40" height="40" alt="Логотип RVC">
+<span role="img" aria-label="Логотип RVC" style="display:inline-block;width:40px;height:40px;background:currentColor;mask:url('/images/rvc-remnawave.svg') center/contain no-repeat"></span>
 
-В Subpage Builder откройте **«SVG-библиотека»**, добавьте иконку с именем `RVC` и вставьте код ниже в поле **«SVG-код»**. Выберите `RVC` в карточке приложения для каждой нужной платформы и сохраните конфигурацию.
+Монохромный логотип использует цвет текста текущей темы. В Subpage Builder откройте **«SVG-библиотека»**, добавьте иконку с именем `RVC` или откройте уже сохранённую. Вставьте код ниже в поле **«SVG-код»**, выберите `RVC` в карточке приложения и сохраните конфигурацию.
 
 <<< @/public/images/rvc-remnawave.svg{xml}
 
