@@ -47,6 +47,11 @@ hero:
 
 ## Скачать {#download}
 
+Постоянные ссылки для прямого скачивания последней версии
+
+- [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/download/latest-android/RVC-android.apk)
+- [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/download/latest-windows/RVC-windows.zip)
+
 ### Android
 
 Скачайте **arm64** для большинства телефонов. Если не знаете архитектуру, выберите универсальный APK.
