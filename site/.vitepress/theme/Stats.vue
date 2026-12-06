@@ -17,14 +17,15 @@ onMounted(async () => {
       const counts = {}
       for (const a of rel.assets) {
         if (a.name === 'update.json') counts.update = a.download_count
+        else if (a.name === 'RVC-android.apk' && /^v\d+\.\d+\.\d+$/.test(rel.tag_name)) counts.universal = a.download_count
         else if (a.name.endsWith('.apk')) {
           // RVC-1.0.3-arm64-v8a.apk → arm64-v8a (в имени ABI тоже бывают дефисы).
           const abi = a.name.match(/^RVC-[^-]+-(.+)\.apk$/)?.[1]
-          if (abi) counts[abi] = a.download_count
+          if (ABIS.includes(abi)) counts[abi] ??= a.download_count
         }
       }
       return { tag: rel.tag_name, date: rel.published_at?.slice(0, 10), counts }
-    })
+    }).filter((rel) => Object.keys(rel.counts).length > 0)
   } catch (e) {
     error.value = String(e.message || e)
   }

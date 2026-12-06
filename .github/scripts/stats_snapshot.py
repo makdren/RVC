@@ -7,11 +7,14 @@ APK по версиям и архитектурам и update.json. Прирос
 import datetime
 import json
 import os
+import re
 import sys
 import urllib.request
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "makdren/RVC")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "stats.json"
+ANDROID_TAG = re.compile(r"v\d+\.\d+\.\d+")
+VERSIONED_APK = re.compile(r"RVC-[^-]+-(arm64-v8a|armeabi-v7a|universal|x86_64|x86)\.apk")
 
 
 def releases():
@@ -26,16 +29,21 @@ def releases():
 def main():
     snap = {"date": datetime.date.today().isoformat(), "releases": {}}
     for rel in releases():
+        if rel.get("draft"):
+            continue
+        tag = rel["tag_name"]
         assets = {}
         for a in rel.get("assets", []):
             name = a["name"]
             if name == "update.json":
-                assets["update.json"] = a["download_count"]
-            elif name.startswith("RVC-") and name.endswith(".apk"):
-                # RVC-1.0.3-arm64-v8a.apk → arm64-v8a (в имени ABI тоже бывают дефисы).
-                abi = name.removesuffix(".apk").split("-", 2)[2]
-                assets[abi] = a["download_count"]
-        snap["releases"][rel["tag_name"]] = assets
+                assets[name] = a["download_count"]
+            elif name == "RVC-android.apk" and ANDROID_TAG.fullmatch(tag):
+                # The fixed-name APK in a versioned release has a stable counter.
+                assets["universal"] = a["download_count"]
+            elif match := VERSIONED_APK.fullmatch(name):
+                assets.setdefault(match[1], a["download_count"])
+        if assets:
+            snap["releases"][tag] = assets
     history = []
     if os.path.exists(OUT):
         with open(OUT, encoding="utf8") as f:
@@ -46,4 +54,5 @@ def main():
     print(f"{snap['date']}: {len(snap['releases'])} releases, {len(history)} snapshots")
 
 
-main()
+if __name__ == "__main__":
+    main()
