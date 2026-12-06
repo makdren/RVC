@@ -49,8 +49,8 @@ hero:
 
 Постоянные ссылки для прямого скачивания последней версии
 
-- [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/download/latest-android/RVC-android.apk)
-- [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/download/latest-windows/RVC-windows.zip)
+- [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
+- [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
 
 ### Android
 

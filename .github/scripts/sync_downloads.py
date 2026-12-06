@@ -16,54 +16,61 @@ def gh(*args):
     return subprocess.check_output(["gh", *args], encoding="utf-8").strip()
 
 
-def sync(releases, tag_prefix, asset_suffix, alias_tag, alias_name, title):
+def latest_release(releases, tag_prefix):
     version_pattern = re.compile(rf"{tag_prefix}(\d+)\.(\d+)\.(\d+)")
     stable = []
     for release in releases.values():
         version = version_pattern.fullmatch(release["tag_name"])
         if version and not release["draft"] and not release["prerelease"]:
             stable.append((tuple(map(int, version.groups())), release))
-    version, source = max(stable, key=lambda item: item[0])
-    source_tag = source["tag_name"]
-    expected_name = f"RVC-{tag_prefix.removesuffix('v')}{'.'.join(map(str, version))}-{asset_suffix}"
-    asset = next((item for item in source["assets"] if item["name"] == expected_name), None)
-    if not asset or asset["state"] != "uploaded" or not asset.get("digest"):
-        raise RuntimeError(f"{source_tag}: missing uploaded asset or checksum for {expected_name}")
+    return max(stable, key=lambda item: item[0])
 
-    mirror = releases.get(alias_tag)
-    current = next((item for item in mirror["assets"] if item["name"] == alias_name), None) if mirror else None
-    notes = f"Постоянная ссылка на файл из [выпуска {source_tag}]({source['html_url']})."
+
+def sync(releases, tag_prefix, asset_suffix, destination_tag, filename, *, describe=False):
+    version, source = latest_release(releases, tag_prefix)
+    source_tag = source["tag_name"]
+    legacy_name = f"RVC-{tag_prefix.removesuffix('v')}{'.'.join(map(str, version))}-{asset_suffix}"
+    assets = {item["name"]: item for item in source["assets"]}
+    asset = assets.get(filename) or assets.get(legacy_name)
+    if not asset or asset["state"] != "uploaded" or not asset.get("digest"):
+        raise RuntimeError(f"{source_tag}: missing uploaded asset or checksum for {filename}")
+
+    destination = releases[destination_tag]
+    current = next((item for item in destination["assets"] if item["name"] == filename), None)
     if current and current["state"] == "uploaded" and current["digest"] == asset["digest"]:
-        print(f"{alias_name}: already matches {source_tag}", flush=True)
+        print(f"{destination_tag}/{filename}: already matches {source_tag}", flush=True)
         return
 
     with TemporaryDirectory(prefix="rvc-downloads-") as directory:
-        target = Path(directory) / alias_name
+        target = Path(directory) / filename
         gh("release", "download", source_tag, "--repo", REPO, "--pattern", asset["name"], "--output", str(target))
         with target.open("rb") as stream:
             digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
         if digest != asset["digest"] or target.stat().st_size != asset["size"]:
             raise RuntimeError(f"{source_tag}: download failed integrity verification")
-        if mirror:
-            gh("release", "upload", alias_tag, str(target), "--repo", REPO, "--clobber")
-            gh("release", "edit", alias_tag, "--repo", REPO, "--notes", notes)
-        else:
-            commit = gh("api", f"repos/{REPO}/commits/{source_tag}", "--jq", ".sha")
-            gh("release", "create", alias_tag, str(target), "--repo", REPO, "--target", commit,
-               "--title", title, "--notes", notes, "--prerelease", "--latest=false")
+        gh("release", "upload", destination_tag, str(target), "--repo", REPO, "--clobber")
+        if describe:
+            notes = f"Постоянная ссылка на файл из [выпуска {source_tag}]({source['html_url']})."
+            gh("release", "edit", destination_tag, "--repo", REPO, "--notes", notes)
 
-    uploaded = json.loads(gh("api", f"repos/{REPO}/releases/tags/{alias_tag}"))
-    if not any(item["name"] == alias_name and item["state"] == "uploaded" and item["digest"] == asset["digest"]
+    uploaded = json.loads(gh("api", f"repos/{REPO}/releases/tags/{destination_tag}"))
+    if not any(item["name"] == filename and item["state"] == "uploaded" and item["digest"] == asset["digest"]
                for item in uploaded["assets"]):
-        raise RuntimeError(f"{alias_tag}: published checksum does not match {source_tag}")
-    print(f"{alias_name}: synchronized with {source_tag}", flush=True)
+        raise RuntimeError(f"{destination_tag}: published checksum does not match {source_tag}")
+    print(f"{destination_tag}/{filename}: synchronized with {source_tag}", flush=True)
 
 
 def main():
     pages = json.loads(gh("api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
     releases = {release["tag_name"]: release for page in pages for release in page}
-    sync(releases, "v", "universal.apk", "latest-android", "RVC-android.apk", "RVC для Android и Android TV · постоянная ссылка")
-    sync(releases, "windows-v", "portable.zip", "latest-windows", "RVC-windows.zip", "RVC для Windows · постоянная ссылка")
+    _, android = latest_release(releases, "v")
+    if any(asset["name"] == "RVC-android.apk" for asset in android["assets"]):
+        sync(releases, "windows-v", "portable.zip", android["tag_name"], "RVC-windows.zip")
+    # Keep already published URLs working without creating new alias releases.
+    if "latest-android" in releases:
+        sync(releases, "v", "universal.apk", "latest-android", "RVC-android.apk", describe=True)
+    if "latest-windows" in releases:
+        sync(releases, "windows-v", "portable.zip", "latest-windows", "RVC-windows.zip", describe=True)
 
 
 if __name__ == "__main__":

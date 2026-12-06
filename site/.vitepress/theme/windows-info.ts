@@ -43,7 +43,7 @@ export function parseWindowsRelease(list: any): WindowsRelease | null {
     page: rel.html_url,
   }
   for (const a of rel.assets) {
-    if (a.name.endsWith('-portable.zip')) out.portable = file(a)
+    if (a.name === 'RVC-windows.zip' || a.name.endsWith('-portable.zip')) out.portable = file(a)
     else if (a.name.endsWith('.msi')) out.msi = file(a)
     else if (a.name.endsWith('.exe')) out.exe = file(a)
     else if (a.name.endsWith('-source.zip')) out.source = file(a)

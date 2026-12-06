@@ -38,7 +38,7 @@ const apks = computed(() => release.value?.apks.filter((apk) => !props.abi || ap
     </template>
     <p v-else>
       Откройте <a :href="release?.page ?? RELEASES_URL">последний релиз на GitHub</a> и выберите
-      <code>{{ abi === 'universal' ? 'RVC-x.y.z-universal.apk' : 'RVC-x.y.z-arm64-v8a.apk' }}</code>.
+      <code>{{ abi === 'universal' ? 'RVC-android.apk' : 'RVC-x.y.z-arm64-v8a.apk' }}</code>.
     </p>
   </div>
 </template>

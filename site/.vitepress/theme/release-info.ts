@@ -37,7 +37,7 @@ export function parseRelease(json: any): Release | null {
   for (const a of json.assets) {
     if (a.name.endsWith('-source.zip')) source = { url: a.browser_download_url, size: a.size }
     // RVC-1.0.7-arm64-v8a.apk → arm64-v8a (в имени ABI тоже бывают дефисы).
-    const abi = a.name.match(/^RVC-[^-]+-(.+)\.apk$/)?.[1]
+    const abi = a.name === 'RVC-android.apk' ? 'universal' : a.name.match(/^RVC-[^-]+-(.+)\.apk$/)?.[1]
     if (!abi || !ABIS[abi]) continue
     apks.push({
       abi,

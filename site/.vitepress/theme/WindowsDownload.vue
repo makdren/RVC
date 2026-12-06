@@ -37,7 +37,7 @@ import { formatDate, formatSize } from './release-info'
       </p>
     </template>
     <p v-else>
-      Windows-версия лежит в <a :href="WINDOWS_RELEASES_URL">релизах windows-v…</a>: нужен <code>RVC-windows-x.y.z-portable.zip</code>.
+      Скачайте <code>RVC-windows.zip</code> из <a :href="WINDOWS_RELEASES_URL">релиза Windows</a>.
     </p>
   </div>
 </template>

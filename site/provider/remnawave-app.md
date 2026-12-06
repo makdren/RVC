@@ -37,7 +37,7 @@ description: Добавьте RVC на страницу подписки Remnawa
 В первом блоке добавьте кнопку **«Скачать ZIP»** (`Download ZIP`) с типом `external` и иконкой `ExternalLink`. Поле **«Ссылка»** принимает постоянный адрес портативного архива.
 
 ```text
-https://github.com/makdren/RVC/releases/download/latest-windows/RVC-windows.zip
+https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip
 ```
 
 Во втором блоке добавьте кнопку **«Добавить подписку»** (`Add subscription`) с типом `subscriptionLink` и иконкой `Plus`. Вставьте этот шаблон целиком.
@@ -59,7 +59,7 @@ rvc://add/{{SUBSCRIPTION_LINK}}
 В первом блоке добавьте кнопку **«Скачать APK»** (`Download APK`) с типом `external` и иконкой `ExternalLink`.
 
 ```text
-https://github.com/makdren/RVC/releases/download/latest-android/RVC-android.apk
+https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk
 ```
 
 Во второй блок добавьте такую же кнопку `subscriptionLink` со ссылкой `rvc://add/{{SUBSCRIPTION_LINK}}`, как в карточке Windows. Третий блок оставьте без кнопок.
