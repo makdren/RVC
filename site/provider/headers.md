@@ -10,7 +10,7 @@
 | :-- | :-- |
 | `profile-title` | Имя подписки. В `base64:` первая строка — имя, остальные — описание. Запасные варианты: `subscription-name`, имя файла из `content-disposition` |
 | `profile-description` | Описание под именем |
-| `profile-logo-url` (`profile-logo`, `logo-url`) | Логотип провайдера, только `https://`. PNG/JPEG/WebP до 1 МБ и 8192×8192; без логотипа показывается первая буква имени |
+| `profile-logo-url` (`profile-logo`, `logo-url`) | Логотип провайдера, только `https://`. PNG/JPEG/WebP до 1 МБ и 8192×8192, на Windows также SVG; без логотипа показывается первая буква имени |
 | `subscription-userinfo` | `upload=…; download=…; total=…; expire=…`. `total=0` — безлимит. `expire` в секундах (значение больше 32 000 000 000 считается миллисекундами). Значение `0` скрывает блок трафика |
 | `support-url` | Кнопка поддержки; для `t.me` — иконка Telegram |
 | `support-email` | Кнопка «Email» |
