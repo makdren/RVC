@@ -3,9 +3,14 @@ name: Документация
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/docs.yml']
+    paths:
+      - 'site/**'
+      - 'fastlane/**'
+      - 'fdroid/**'
+      - '.github/workflows/docs.yml'
+      - '.github/scripts/build_fdroid_repo.py'
   release:
-    types: [published] # ссылки «Скачать» ведут на последний релиз
+    types: [published] # ссылки «Скачать» и F-Droid репо обновляются на последний релиз
   workflow_dispatch:
 
 permissions:
@@ -49,6 +54,20 @@ jobs:
       - run: npm run docs:build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Собрать F-Droid репозиторий
+        working-directory: .
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+        run: |
+          if [ -n "${FDROID_KEYSTORE_BASE64:-}" ]; then
+            python3 -m venv /tmp/fdroid-venv
+            /tmp/fdroid-venv/bin/pip install --quiet --upgrade pip fdroidserver
+            PATH="/tmp/fdroid-venv/bin:$PATH" /tmp/fdroid-venv/bin/python .github/scripts/build_fdroid_repo.py site/.vitepress/dist
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
