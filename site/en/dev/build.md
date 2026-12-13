@@ -1,0 +1,101 @@
+# Build and Release
+
+Download the source archive for the target version from the [GitHub releases page](https://github.com/makdren/RVC/releases). For Android, the archive is named `RVC-x.y.z-source.zip`; for Windows, `RVC-windows-x.y.z-source.zip`. The requirements and commands below apply to the sources in the selected archive.
+
+## Prerequisites
+
+- JDK 21 for building. Sources using Gradle 8.14.3 also work with JDK 17.
+- Android 1.2.2 requires Android SDK Platform 37.2, Build Tools 37.0.0, NDK 27.2.12479018, and Go 1.27.
+- Rust (stable) with the `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`, and `i686-linux-android` targets, plus [`cargo-ndk`](https://github.com/bbqsrc/cargo-ndk).
+- Python 3.11 or newer, GitHub CLI, `unzip`, and `sha256sum` for preparing native components.
+
+## Building
+
+```sh
+./scripts/fetch-natives.sh   # builds Xray and AmneziaWG from pinned sources, verifies and trims geodatabases
+./scripts/build-rust.sh      # librvcnet.so for four ABIs
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.2.2
+```
+
+APKs are output to `app/build/outputs/apk/release/`, producing per-architecture builds and a universal APK. On Windows, use `.\gradlew.bat` instead of `./gradlew`. In PowerShell, quote version arguments in full, e.g. `"-PrvcVersion=1.2.2"`.
+
+## Signing
+
+Configure `keystore.properties` in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or set the environment variables `RVC_KEYSTORE`, `RVC_KEYSTORE_PASSWORD`, `RVC_KEY_ALIAS`, and `RVC_KEY_PASSWORD`.
+
+::: danger One key for all versions
+In-app updates verify the signing certificate against the installed app. An APK signed with a different key cannot be installed over it.
+:::
+
+## Releasing a version
+
+The example below uses version 1.2.1. Substitute the new version number in every command when preparing a release.
+
+```sh
+# Rename APKs to RVC-<version>-<abi>.apk and place them in dist/
+python scripts/make-update-json.py 1.2.1 dist makdren/RVC notes.txt   # update.json
+sha256sum dist/RVC-1.2.1-*.apk > dist/SHA256SUMS
+gh release create v1.2.1 -R makdren/RVC dist/RVC-1.2.1-*.apk dist/RVC-1.2.1-source.zip dist/update.json dist/SHA256SUMS
+```
+
+In `notes.txt`, lines starting with `- ` appear in the update details dialog. Group entries by topic within a release. A single bullet may cover multiple changes if they belong to the same feature or scenario. Use identical items across the GitHub release, the website, and the update dialog. On Windows, run the script with `PYTHONIOENCODING=utf-8`.
+
+`versionCode` = `MAJOR × 10000 + MINOR × 100 + PATCH`.
+
+## update.json format
+
+RVC reads `update.json` from the latest Android release on app launch and manual check. A background job also checks for updates roughly once a day. If GitHub is unreachable, the client falls back to a copy of the manifest on the `updates` branch via jsDelivr.
+
+```json
+{
+  "versionCode": 10201,
+  "versionName": "1.2.1",
+  "notes": ["What changed"],
+  "assets": {
+    "arm64-v8a": {"url": "https://github.com/makdren/RVC/releases/download/v1.2.1/RVC-1.2.1-arm64-v8a.apk", "sha256": "…", "size": 17535484},
+    "universal": {"url": "https://github.com/makdren/RVC/releases/download/v1.2.1/RVC-1.2.1-universal.apk", "sha256": "…", "size": 64374274}
+  }
+}
+```
+
+## Windows {#windows}
+
+In Git Bash, install JDK 21, Go 1.27, and Rust with the `x86_64-pc-windows-gnu` (MinGW-w64) target. The `desktop/` module is Compose Multiplatform built on top of the common `shared` module.
+
+```sh
+desktop/scripts/build-natives.sh    # rvc-core.exe (Go + Xray-core), rvcnet.dll, wintun.dll, and geodatabases → desktop/resources/windows
+./gradlew :desktop:test :desktop:createReleaseDistributable -PrvcDesktopVersion=1.1.4
+powershell -File desktop/installer/build-cds.ps1 -AppDir desktop/build/compose/binaries/main-release/app/RVC
+powershell -File desktop/installer/build-portable.ps1 -Version 1.1.4 -OutDir dist
+```
+
+`build-cds.ps1` adds a Class Data Sharing archive for faster startup; `build-portable.ps1` writes `portable.txt` and packages the directory into `dist/RVC-windows-<version>-portable.zip`. The script verifies that `RVC.cfg` has no BOM, as a BOM causes the launcher to fail with "Failed to launch JVM".
+
+Publish as a separate `windows-vX.Y.Z` release marked **not** as latest, so `releases/latest` continues pointing to Android and its `update.json`:
+
+```sh
+python scripts/make-windows-update.py 1.1.4 dist makdren/RVC notes-windows.txt   # update-windows.json
+gh release create windows-v1.1.4 -R makdren/RVC --latest=false dist/RVC-windows-1.1.4-portable.zip dist/RVC-windows-1.1.4-source.zip dist/update-windows.json
+```
+
+RVC for Windows finds the newest `windows-v…` release via the GitHub API and reads `update-windows.json` from it:
+
+```json
+{
+  "version": "1.1.4",
+  "notes": ["What changed"],
+  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.1.4/RVC-windows-1.1.4-portable.zip", "sha256": "…", "size": 76782151}
+}
+```
+
+Archives are accepted only from `github.com/makdren/RVC/releases/download/windows-v…` and only when both size and SHA-256 match. RVC extracts the archive, replaces files in its directory (preserving `data` and `portable.txt`), and restarts; the version number must strictly increase.
+
+## This site
+
+Documentation lives in the `site/` directory of the repository and is built with [VitePress](https://vitepress.dev). GitHub Actions deploys the site to GitHub Pages on changes to `site/` or `.github/workflows/docs.yml` on `main`, as well as after publishing a release.
+
+```sh
+cd site
+npm ci
+npm run docs:dev     # the URL is printed in the terminal, usually http://localhost:5173/
+```

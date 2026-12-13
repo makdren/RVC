@@ -1,0 +1,41 @@
+# App Updates
+
+RVC checks for a new version in the background each time you open the app. When an update is available, a compact banner appears on the home screen. Tap **Details** to view the changelog and download progress. To check manually, go to **Settings → About → Check for updates**.
+
+The details dialog shows the current and new versions, APK size, and scrollable release notes. Tap **Update** to download the APK matching your CPU architecture and open the system installer. During download, transferred size, percentage, and speed are displayed. RVC then verifies the file and its signature. On the first update, Android will ask you to allow RVC to install apps.
+
+<figure class="update-shot"><img src="/images/android-update-details-1.1.2.png" alt="RVC update dialog showing versions, APK size, and scrollable release notes" width="280" loading="lazy"><figcaption>Example update dialog in a test build</figcaption></figure>
+
+## Verification Before Installation
+
+A downloaded APK is installed only if:
+
+1. its file size and SHA-256 match those published in the release;
+2. the package name is `com.makdren.rvc`;
+3. the version matches the announced release;
+4. **the signing certificate matches the installed app**.
+
+A tampered or third-party APK cannot be installed. Subscriptions and settings are preserved across updates.
+
+## F-Droid Repository {#f-droid}
+
+If you prefer installing and updating apps via **F-Droid**, **Droid-ify**, or **Neo Store**, add the official RVC repository — it updates automatically with every release:
+
+- **Repository URL:** `https://rvc.rowny.shop/fdroid/repo`
+- **Repository signing key fingerprint (SHA-256):**
+  ```text
+  20:20:A9:21:9C:85:B0:AD:0E:A7:3B:09:9E:3A:8F:FC:59:22:26:F4:D8:DD:26:83:2D:D5:17:96:AA:CE:08:63
+  ```
+- **One-tap add on your phone:** <a href="fdroidrepos://rvc.rowny.shop/fdroid/repo?fingerprint=2020A9219C85B0AD0EA73B099E3A8FFC592226F4D8DD26832DD51796AACE0863">Open in F-Droid / Droid-ify / Neo Store</a>
+
+<p>
+  <img src="/images/fdroid-qr.svg" width="180" alt="RVC F-Droid repository QR code" style="border-radius: 12px; background: #fff; padding: 6px;">
+</p>
+
+Scan the QR code in F-Droid, Droid-ify, or Neo Store — the URL and fingerprint will be filled in automatically.
+
+## Windows {#windows}
+
+RVC for Windows checks for updates on launch, when restored from the tray, and once every 12 hours in `windows-vX.Y.Z` releases. The new build downloads when you click **Download** and installs when you click **Install and restart** — only if the archive size and SHA-256 match the published release. See [RVC for Windows](/en/guide/windows#updates) for details.
+
+See what changed in each release on the [Changelog](/en/changelog) page. All releases and source code are available on [GitHub Releases](https://github.com/makdren/RVC/releases).

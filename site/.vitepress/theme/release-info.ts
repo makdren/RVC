@@ -59,12 +59,26 @@ export function parseRelease(json: any): Release | null {
   }
 }
 
-export const formatSize = (bytes: number) =>
-  `${(bytes / 1048576).toFixed(1).replace('.', ',')} МБ`
+const ABIS_EN: Record<string, { title: string; hint: string }> = {
+  'arm64-v8a': { title: 'arm64', hint: 'Most modern Android phones' },
+  'armeabi-v7a': { title: 'armv7', hint: 'Older 32-bit Android phones' },
+  universal: { title: 'Universal', hint: 'Works everywhere, larger file' },
+  x86_64: { title: 'x86_64', hint: 'Emulators and Intel tablets' },
+  x86: { title: 'x86', hint: 'Older Intel emulators' },
+}
 
-export const formatDate = (iso: string) =>
+export function abiMeta(abi: string, isEn: boolean): { title: string; hint: string } {
+  return (isEn ? ABIS_EN[abi] : ABIS[abi]) ?? ABIS[abi] ?? { title: abi, hint: '' }
+}
+
+export const formatSize = (bytes: number, isEn = false) =>
+  isEn
+    ? `${(bytes / 1048576).toFixed(1)} MB`
+    : `${(bytes / 1048576).toFixed(1).replace('.', ',')} МБ`
+
+export const formatDate = (iso: string, isEn = false) =>
   iso
-    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('ru-RU', {
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(isEn ? 'en-US' : 'ru-RU', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

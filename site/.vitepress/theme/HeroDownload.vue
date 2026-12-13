@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useData } from 'vitepress'
 import { RELEASES_URL, formatSize, useLatestRelease } from './release'
 import { data as windows } from './windows.data'
 
+const { lang } = useData()
+const isEn = computed(() => lang.value.startsWith('en'))
 const release = useLatestRelease()
 const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a'))
 </script>
@@ -14,7 +17,7 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      Скачать для Android
+      {{ isEn ? 'Download for Android' : 'Скачать для Android' }}
     </a>
     <a class="dl-button alt" :href="windows?.portable?.url ?? windows?.msi?.url ?? '#windows'">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -25,9 +28,9 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
     <a class="dl-button alt" href="#android-tv">Android TV</a>
     </div>
     <p class="dl-meta">
-      <template v-if="main">RVC {{ release!.version }} · {{ formatSize(main.size) }} · </template>Android 8.0+ ·
+      <template v-if="main">RVC {{ release!.version }} · {{ formatSize(main.size, isEn) }} · </template>Android 8.0+ ·
       <template v-if="windows">Windows {{ windows.version }} · 10/11 x64 ·{{ " " }}</template>
-      <a href="#download">другие варианты</a>
+      <a href="#download">{{ isEn ? 'other options' : 'другие варианты' }}</a>
     </p>
   </div>
 </template>

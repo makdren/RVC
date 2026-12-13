@@ -1,6 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { useData } from 'vitepress'
 
+const { lang } = useData()
+const isEn = computed(() => lang.value.startsWith('en'))
+const numLocale = computed(() => (isEn.value ? 'en-US' : 'ru-RU'))
 const REPO = 'makdren/RVC'
 const releases = ref([])
 const history = ref([])
@@ -70,41 +74,44 @@ const maxBar = computed(() => Math.max(1, ...days.value.map((d) => Math.max(d.ch
 
 <template>
   <div class="stats">
-    <p v-if="loading" class="muted">Загружаю счётчики GitHub…</p>
-    <p v-else-if="error" class="muted">Не удалось получить данные: {{ error }}</p>
+    <p v-if="loading" class="muted">{{ isEn ? 'Loading GitHub counters…' : 'Загружаю счётчики GitHub…' }}</p>
+    <p v-else-if="error" class="muted">{{ isEn ? 'Failed to load data:' : 'Не удалось получить данные:' }} {{ error }}</p>
     <template v-else>
       <div class="tiles">
         <div class="tile">
           <div class="value">{{ active ?? '—' }}</div>
-          <div class="label">проверок обновлений<br><span>за последние сутки</span></div>
+          <div class="label" v-if="isEn">update checks<br><span>in the last 24h</span></div>
+          <div class="label" v-else>проверок обновлений<br><span>за последние сутки</span></div>
         </div>
         <div class="tile">
-          <div class="value">{{ totalApk.toLocaleString('ru-RU') }}</div>
-          <div class="label">скачиваний APK<br><span>за всё время, все версии</span></div>
+          <div class="value">{{ totalApk.toLocaleString(numLocale) }}</div>
+          <div class="label" v-if="isEn">APK downloads<br><span>all time, all versions</span></div>
+          <div class="label" v-else>скачиваний APK<br><span>за всё время, все версии</span></div>
         </div>
         <div class="tile">
-          <div class="value">{{ totalChecks.toLocaleString('ru-RU') }}</div>
-          <div class="label">проверок обновлений<br><span>за всё время</span></div>
+          <div class="value">{{ totalChecks.toLocaleString(numLocale) }}</div>
+          <div class="label" v-if="isEn">update checks<br><span>all time</span></div>
+          <div class="label" v-else>проверок обновлений<br><span>за всё время</span></div>
         </div>
       </div>
 
-      <h3>По дням</h3>
+      <h3>{{ isEn ? 'Daily' : 'По дням' }}</h3>
       <p v-if="days.length === 0" class="muted">
-        История копится раз в сутки (workflow «Статистика»). График появится после двух снимков.
+        {{ isEn ? 'History is recorded once a day. The chart will appear after two snapshots.' : 'История копится раз в сутки (workflow «Статистика»). График появится после двух снимков.' }}
       </p>
-      <div v-else class="chart" role="img" aria-label="Проверки обновлений и скачивания по дням">
-        <div v-for="d in days" :key="d.date" class="day" :title="`${d.date}: ${d.checks} проверок, ${d.apk} скачиваний`">
+      <div v-else class="chart" role="img" :aria-label="isEn ? 'Daily update checks and APK downloads' : 'Проверки обновлений и скачивания по дням'">
+        <div v-for="d in days" :key="d.date" class="day" :title="isEn ? `${d.date}: ${d.checks} checks, ${d.apk} downloads` : `${d.date}: ${d.checks} проверок, ${d.apk} скачиваний`">
           <div class="bar checks" :style="{ height: (d.checks / maxBar) * 100 + '%' }" />
           <div class="bar apk" :style="{ height: (d.apk / maxBar) * 100 + '%' }" />
         </div>
       </div>
-      <p v-if="days.length" class="legend"><i class="checks" /> проверки обновлений <i class="apk" /> скачивания APK</p>
+      <p v-if="days.length" class="legend"><i class="checks" /> {{ isEn ? 'update checks' : 'проверки обновлений' }} <i class="apk" /> {{ isEn ? 'APK downloads' : 'скачивания APK' }}</p>
 
-      <h3>По версиям</h3>
+      <h3>{{ isEn ? 'By version' : 'По версиям' }}</h3>
       <div class="table">
         <table>
           <thead>
-            <tr><th>Версия</th><th>Дата</th><th v-for="a in ABIS" :key="a">{{ a }}</th><th>Проверки</th></tr>
+            <tr><th>{{ isEn ? 'Version' : 'Версия' }}</th><th>{{ isEn ? 'Date' : 'Дата' }}</th><th v-for="a in ABIS" :key="a">{{ a }}</th><th>{{ isEn ? 'Checks' : 'Проверки' }}</th></tr>
           </thead>
           <tbody>
             <tr v-for="r in releases" :key="r.tag">
