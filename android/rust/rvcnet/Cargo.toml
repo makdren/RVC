@@ -1,0 +1,33 @@
+[package]
+name = "rvcnet"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Сетевой слой RVC: подписки, пинг, DoH, обрезка геофайлов"
+
+[lib]
+# cdylib — librvcnet.so для Android, staticlib — librvcnet.a для iOS.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "socks", "gzip", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-root-certs = "1"
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "net", "time", "sync"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = { version = "0.6", features = ["all"] }
+memmap2 = "0.9"
+url = "2"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false

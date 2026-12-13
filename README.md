@@ -82,5 +82,5 @@
   ```text
   1b535fa3e4eba253cbde3bb264369da02d61961c4bb4ea46e5bbd0cb73ecce4e
   ```
-- **Контрольные суммы и исходники:** к каждому релизу приложены `SHA256SUMS` и полные архивы исходного кода (`RVC-x.y.z-source.zip`, `RVC-windows-x.y.z-source.zip`). Инструкция по самостоятельной сборке — на [странице сборки](https://rvc.rowny.shop/dev/build), методика замеров производительности и безопасности — в [документации](https://rvc.rowny.shop/dev/performance).
+- **Контрольные суммы и исходники:** исходный код Android-клиента находится в [`android/`](android/), а к каждому релизу дополнительно приложены `SHA256SUMS` и полные архивы (`RVC-x.y.z-source.zip`, `RVC-windows-x.y.z-source.zip`). Инструкция по самостоятельной сборке — на [странице сборки](https://rvc.rowny.shop/dev/build), методика замеров производительности и безопасности — в [документации](https://rvc.rowny.shop/dev/performance).
 - **Чистый open source:** распространяется по лицензии [GPL-3.0](LICENSE) без проприетарных SDK, аналитики и Google Play Services. Используются открытые компоненты: Xray-core, AndroidLibXrayLite и xray-rust (MPL-2.0), amneziawg-go (MIT), reqwest / rustls / tokio (MIT / Apache-2.0), Compose Multiplatform и JNA (Apache-2.0), Wintun (WireGuard LLC), Inter (OFL-1.1), [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).

@@ -1,0 +1,9 @@
+.work/
+*.jks
+*.keystore
+*.p12
+keystore.properties
+fdroid-repo.properties
+local.properties
+.DS_Store
+Thumbs.db

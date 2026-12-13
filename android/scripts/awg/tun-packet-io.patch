@@ -1,0 +1,75 @@
+--- a/tun/tun_linux.go
++++ b/tun/tun_linux.go
+@@ -334,28 +334,30 @@
+ 
+ func (tun *NativeTun) Write(bufs [][]byte, offset int) (int, error) {
+ 	tun.writeOpMu.Lock()
+-	defer func() {
+-		tun.tcpGROTable.reset()
+-		tun.udpGROTable.reset()
+-		tun.writeOpMu.Unlock()
+-	}()
++	defer tun.writeOpMu.Unlock()
+ 	var (
+ 		errs  error
+ 		total int
+ 	)
+-	tun.toWrite = tun.toWrite[:0]
++	count := len(bufs)
+ 	if tun.vnetHdr {
++		defer tun.tcpGROTable.reset()
++		defer tun.udpGROTable.reset()
++		tun.toWrite = tun.toWrite[:0]
+ 		err := handleGRO(bufs, offset, tun.tcpGROTable, tun.udpGROTable, tun.udpGSO, &tun.toWrite)
+ 		if err != nil {
+ 			return 0, err
+ 		}
+ 		offset -= virtioNetHdrLen
+-	} else {
+-		for i := range bufs {
+-			tun.toWrite = append(tun.toWrite, i)
+-		}
+-	}
+-	for _, bufsI := range tun.toWrite {
++		count = len(tun.toWrite)
++	}
++	// Android VpnService usually supplies a raw TUN. Write those packets in
++	// order without constructing the index list or touching the GRO tables.
++	for i := 0; i < count; i++ {
++		bufsI := i
++		if tun.vnetHdr {
++			bufsI = tun.toWrite[i]
++		}
+ 		n, err := tun.tunFile.Write(bufs[bufsI][offset:])
+ 		if errors.Is(err, syscall.EBADFD) {
+ 			return total, os.ErrClosed
+@@ -535,6 +537,9 @@
+ 			}
+ 			tun.vnetHdr = true
+ 			tun.batchSize = conn.IdealBatchSize
++			tun.tcpGROTable = newTCPGROTable()
++			tun.udpGROTable = newUDPGROTable()
++			tun.toWrite = make([]int, 0, conn.IdealBatchSize)
+ 			// tunUDPOffloads were added in Linux v6.2. We do not return an
+ 			// error if they are unsupported at runtime.
+ 			tun.udpGSO = unix.IoctlSetInt(int(fd), unix.TUNSETOFFLOAD, tunTCPOffloads|tunUDPOffloads) == nil
+@@ -588,9 +593,6 @@
+ 		events:                  make(chan Event, 5),
+ 		errors:                  make(chan error, 5),
+ 		statusListenersShutdown: make(chan struct{}),
+-		tcpGROTable:             newTCPGROTable(),
+-		udpGROTable:             newUDPGROTable(),
+-		toWrite:                 make([]int, 0, conn.IdealBatchSize),
+ 	}
+ 
+ 	name, err := tun.Name()
+@@ -644,9 +646,6 @@
+ 		tunFile:     file,
+ 		events:      make(chan Event, 5),
+ 		errors:      make(chan error, 5),
+-		tcpGROTable: newTCPGROTable(),
+-		udpGROTable: newUDPGROTable(),
+-		toWrite:     make([]int, 0, conn.IdealBatchSize),
+ 	}
+ 	name, err := tun.Name()
+ 	if err != nil {
