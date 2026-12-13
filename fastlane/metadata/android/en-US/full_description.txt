@@ -1,0 +1,9 @@
+RVC is a fast, lightweight, open-source (GPL-3.0) VPN client for Android and Android TV — one tap, provider subscription, zero clutter.
+
+Key features:
+• Dual VPN cores: standard Xray-core and experimental xray-rust (lower memory footprint and faster throughput), plus built-in AmneziaWG.
+• Protocols: VLESS (Reality, XTLS-Vision, XHTTP, WS, gRPC), VMess, Trojan, Shadowsocks, Hysteria2, SOCKS5, HTTP, WireGuard, AmneziaWG (1.5 / 2.0 / 3.x), and full XRAY_JSON configs with balancers.
+• Remnawave subscriptions: provider logos (including SVG), traffic & expiry counters, announcements, banners, HWID, and auto-refresh.
+• Routing & split tunneling: Happ and INCY routing profiles, per-app bypass/proxy, ad blocking, and local SOCKS5/HTTP proxy mode.
+• Polished UX: all locations on the home screen, swipe-right single-location ping, whitelist detector, optional Liquid Glass effects, Quick Settings tile, home widget, and Android TV UI with QR subscription transfer.
+• Privacy & security: zero telemetry, no Google Play Services, in-core TUN without exposed localhost ports, kill switch, and Android Keystore encryption.

@@ -1,0 +1,3 @@
+• xray-rust compatibility: fixed XRAY_JSON templates with dns/blackhole/loopback outbounds and added automatic fallback to Xray-core when unsupported features are used.
+• Accurate xray-rust ping: switched to 2-pass HTTP keep-alive (1 RTT, matching Xray-core).
+• Performance: cached rustls TLS config + fail-fast timeout in rvcnet, higher concurrency for xray-rust ping, and optimized SwipePingRow & Liquid Glass motion.

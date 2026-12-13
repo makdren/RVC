@@ -1,0 +1,3 @@
+• Совместимость xray-rust: исправлены шаблоны XRAY_JSON с dns/blackhole/loopback outbound'ами, добавлен прозрачный откат на Xray-core при неподдерживаемых опциях.
+• Точный пинг на xray-rust: 2-проходный keep-alive замер (1 RTT, как в Xray-core).
+• Производительность: кэширование TLS в rvcnet и fail-fast на недоступных серверах, 5 потоков пинга для xray-rust, оптимизация свайп-пинга и датчика наклона Liquid Glass.
