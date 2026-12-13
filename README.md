@@ -6,7 +6,7 @@
 
 <p align="center">
   VPN-клиент для Android, Android TV и Windows: одна кнопка, подписка провайдера и ничего лишнего.<br>
-  Работает с панелью <a href="https://docs.rw">Remnawave</a>, Xray-core и AmneziaWG.
+  Работает с панелью <a href="https://docs.rw">Remnawave</a>, Xray-core, xray-rust и AmneziaWG.
 </p>
 
 <p align="center">
@@ -78,7 +78,7 @@
 - **Режим прокси:** SOCKS5 на порту `10808` и HTTP на порту `10809` — для отдельных приложений и раздачи через точку доступа, с паролем.
 - **Быстрый доступ:** плитка в шторке (долгое нажатие открывает приложение), виджет на рабочий стол, ярлыки «Подключить» и «Отключить» на иконке.
 - **Уведомления провайдера** и напоминание об окончании подписки — без Google-сервисов.
-- **Оформление:** «живое стекло», круглые флаги стран, неподвижная шапка, светлая и тёмная темы, плавная прокрутка на 120 Гц и анимации, которые не тратят батарею в покое.
+- **Оформление:** интерактивный Liquid Glass (отключается в настройках), круглые флаги стран, неподвижная шапка, светлая и тёмная темы, плавная прокрутка на 120 Гц и анимации, которые не тратят батарею в покое.
 - **Без телеметрии:** приложение ничего не отправляет разработчику; [статистика](https://rvc.rowny.shop/dev/stats) строится по открытым счётчикам GitHub Releases.
 
 <p align="center">
@@ -125,4 +125,4 @@
 
 Исходники каждой версии приложены к релизу (`RVC-x.y.z-source.zip`, для Windows — `RVC-windows-x.y.z-source.zip`). Как собрать — в [документации](https://rvc.rowny.shop/dev/build).
 
-RVC распространяется под лицензией GPL-3.0. Используются Xray-core и AndroidLibXrayLite (MPL-2.0), amneziawg-go (MIT), reqwest, rustls, tokio (MIT / Apache-2.0), Compose Multiplatform (Apache-2.0), JNA (Apache-2.0), Wintun (лицензия WireGuard LLC на распространение без изменений), шрифт Inter (OFL-1.1), флаги [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).
+RVC распространяется под лицензией GPL-3.0. Используются Xray-core, AndroidLibXrayLite и xray-rust (MPL-2.0), amneziawg-go (MIT), reqwest, rustls, tokio (MIT / Apache-2.0), Compose Multiplatform (Apache-2.0), JNA (Apache-2.0), Wintun (лицензия WireGuard LLC на распространение без изменений), шрифт Inter (OFL-1.1), флаги [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).

@@ -26,7 +26,7 @@ AmneziaWG вынесен в отдельный процесс, потому чт
 | Компонент | Технология |
 | :-- | :-- |
 | Интерфейс | Kotlin, Jetpack Compose, «живое стекло» на RenderEffect |
-| Ядро | Xray-core (AndroidLibXrayLite), встроенный TUN-вход |
+| Ядро | Xray-core (AndroidLibXrayLite) по умолчанию или опциональное `xray-rust` (экспериментальное ядро на Rust), встроенный TUN-вход |
 | AmneziaWG | amneziawg-go 3.1 (JNI-адаптер из amneziawg-android) в процессе `:awg` |
 | Сеть | Rust: reqwest + rustls (подписки, геобазы, обновления), tokio на двух потоках (TCP-пинг), ICMP-сокеты, ручной DoH (RFC 8484), memmap2 (обрезка геобаз) |
 | Хранение | Зашифрованные файлы (AES-256-GCM, ключ в Android Keystore) |
