@@ -20,7 +20,6 @@
   <a href="https://github.com/makdren/RVC/releases/latest"><img alt="Версия" src="https://img.shields.io/github/v/release/makdren/RVC?style=flat-square&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=5B57F0"></a>
   <img alt="Android 8.0+ / TV" src="https://img.shields.io/badge/Android-8.0%2B%20%7C%20TV-0FA968?style=flat-square&logo=android&logoColor=white">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square">
-  <a href="#установка-и-обновления"><img alt="F-Droid / IzzyOnDroid" src="https://img.shields.io/badge/F--Droid-rvc.rowny.shop%20%7C%20IzzyOnDroid-1976D2?style=flat-square&logo=f-droid&logoColor=white"></a>
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0-24292f?style=flat-square"></a>
 </p>
 
@@ -43,17 +42,16 @@
 
 ### Android и Android TV
 
-| Способ | Как установить |
-| :-- | :-- |
-| **F-Droid (репозиторий RVC)** | Добавьте `https://rvc.rowny.shop/fdroid/repo` в **F-Droid**, **Droid-ify** или **Neo Store** — обновления приходят напрямую от разработчика. |
-| **IzzyOnDroid** | Подключите каталог **IzzyOnDroid** в F-Droid / Droid-ify / Neo Store и установите **RVC** (`com.makdren.rvc`) — распространяются официальные подписанные APK из GitHub Releases. |
-| **GitHub Releases / Obtainium** | Скачайте APK из [последнего релиза](https://github.com/makdren/RVC/releases/latest) или добавьте `https://github.com/makdren/RVC` в **Obtainium**. Встроенный апдейтер проверяет SHA-256 и подпись перед установкой. |
+Скачайте APK из [последнего релиза](https://github.com/makdren/RVC/releases/latest) (или добавьте `https://github.com/makdren/RVC` в **Obtainium**):
 
-Выбор APK при ручной установке:
-- `RVC-x.y.z-arm64-v8a.apk` — почти все современные смартфоны (**рекомендуется**);
-- `RVC-x.y.z-armeabi-v7a.apk` — старые 32-битные устройства;
-- `RVC-android.apk` — универсальный пакет (включает интерфейс для **Android TV / Google TV**);
-- `RVC-x.y.z-x86_64.apk`, `-x86.apk` — эмуляторы и планшеты на Intel.
+| Файл | Для каких устройств |
+| :-- | :-- |
+| `RVC-x.y.z-arm64-v8a.apk` | Почти все современные смартфоны — **рекомендуется** |
+| `RVC-x.y.z-armeabi-v7a.apk` | Старые 32-битные устройства |
+| `RVC-android.apk` | Универсальный пакет (подходит всем, включая **Android TV / Google TV**) |
+| `RVC-x.y.z-x86_64.apk`, `-x86.apk` | Эмуляторы и планшеты на Intel |
+
+Дальше приложение обновляется само: о новой версии придёт уведомление, а перед установкой RVC сверит SHA-256 и подпись APK. Для Android TV откройте QR-код на телевизоре и отправьте подписку с телефона ([руководство](https://rvc.rowny.shop/guide/android-tv)).
 
 ### Windows (Portable)
 
@@ -71,6 +69,5 @@
   ```text
   1b535fa3e4eba253cbde3bb264369da02d61961c4bb4ea46e5bbd0cb73ecce4e
   ```
-- **Метаданные F-Droid / IzzyOnDroid:** [`fastlane/metadata/android`](fastlane/metadata/android) (`ru-RU`, `en-US`, иконка, чейнджлоги и демо-скриншоты).
 - **Контрольные суммы и исходники:** к каждому релизу приложены `SHA256SUMS` и полные архивы исходного кода (`RVC-x.y.z-source.zip`, `RVC-windows-x.y.z-source.zip`). Инструкция по самостоятельной сборке — на [странице сборки](https://rvc.rowny.shop/dev/build), методика замеров производительности и безопасности — в [документации](https://rvc.rowny.shop/dev/performance).
 - **Чистый open source:** распространяется по лицензии [GPL-3.0](LICENSE) без проприетарных SDK, аналитики и Google Play Services. Используются открытые компоненты: Xray-core, AndroidLibXrayLite и xray-rust (MPL-2.0), amneziawg-go (MIT), reqwest / rustls / tokio (MIT / Apache-2.0), Compose Multiplatform и JNA (Apache-2.0), Wintun (WireGuard LLC), Inter (OFL-1.1), [circle-flags](https://github.com/HatScripts/circle-flags) (MIT).
