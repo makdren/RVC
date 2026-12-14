@@ -34,6 +34,17 @@ If you prefer installing and updating apps via **F-Droid**, **Droid-ify**, or **
 
 Scan the QR code in F-Droid, Droid-ify, or Neo Store — the URL and fingerprint will be filled in automatically.
 
+## Obtainium {#obtainium}
+
+If you use **[Obtainium](https://obtainium.imranr.dev/)**, you can add RVC in one tap — the preconfigured import automatically ignores Windows releases and picks the right APK for your CPU architecture (`arm64-v8a`, `armeabi-v7a`, `x86_64`, or `x86`) directly from GitHub Releases:
+
+<p>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.makdren.rvc%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmakdren%2FRVC%22%2C%22author%22%3A%22makdren%22%2C%22name%22%3A%22RVC%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ERVC-%5B0-9%5D.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="/images/badge-obtainium.png" width="161" alt="Get it on Obtainium"></a>
+</p>
+
+- Direct deep link (if Obtainium is already installed): <a href="obtainium://app/%7B%22id%22%3A%22com.makdren.rvc%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmakdren%2FRVC%22%2C%22author%22%3A%22makdren%22%2C%22name%22%3A%22RVC%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ERVC-%5B0-9%5D.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D">open directly in Obtainium</a>.
+- Standalone JSON config: <a href="/obtainium.json" target="_blank">/obtainium.json</a>.
+
 ## Windows {#windows}
 
 RVC for Windows checks for updates on launch, when restored from the tray, and once every 12 hours in `windows-vX.Y.Z` releases. The new build downloads when you click **Download** and installs when you click **Install and restart** — only if the archive size and SHA-256 match the published release. See [RVC for Windows](/en/guide/windows#updates) for details.

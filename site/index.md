@@ -51,6 +51,7 @@ hero:
 
 - [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
 - [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
+- [F-Droid репозиторий (`rvc.rowny.shop/fdroid/repo`)](/guide/updates#f-droid) · [Obtainium](/guide/updates#obtainium)
 
 ### Android
 

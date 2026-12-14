@@ -34,6 +34,17 @@ RVC проверяет новую версию в фоне при каждом �
 
 Отсканируйте QR-код в F-Droid, Droid-ify или Neo Store — адрес и отпечаток подставятся автоматически.
 
+## Obtainium {#obtainium}
+
+Если вы используете **[Obtainium](https://obtainium.imranr.dev/)**, RVC можно добавить в один клик — конфиг автоматически отфильтровывает Windows-релизы и подбирает нужный APK (`arm64-v8a`, `armeabi-v7a`, `x86_64` или `x86`) напрямую с GitHub Releases:
+
+<p>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.makdren.rvc%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmakdren%2FRVC%22%2C%22author%22%3A%22makdren%22%2C%22name%22%3A%22RVC%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ERVC-%5B0-9%5D.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="/images/badge-obtainium.png" width="161" alt="Установить через Obtainium"></a>
+</p>
+
+- Прямая схема (если Obtainium уже установлен): <a href="obtainium://app/%7B%22id%22%3A%22com.makdren.rvc%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmakdren%2FRVC%22%2C%22author%22%3A%22makdren%22%2C%22name%22%3A%22RVC%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5ERVC-%5B0-9%5D.%2A%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D">открыть сразу в Obtainium</a>.
+- Готовый JSON-конфиг: <a href="/obtainium.json" target="_blank">/obtainium.json</a>.
+
 ## Windows {#windows}
 
 RVC для Windows проверяет обновления при запуске, возвращении из трея и раз в 12 часов в релизах `windows-vX.Y.Z`. Новая версия скачивается по кнопке «Скачать» и ставится кнопкой «Установить и перезапустить» — только если размер и SHA-256 архива совпали с опубликованными. Подробнее — в разделе [RVC для Windows](/guide/windows#updates).

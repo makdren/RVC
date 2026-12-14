@@ -51,7 +51,7 @@ Permanent direct links to the latest release:
 
 - [Android & Android TV, universal APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
 - [Windows, portable ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
-- [F-Droid repository (`rvc.rowny.shop/fdroid/repo`)](/en/guide/updates#f-droid)
+- [F-Droid repository (`rvc.rowny.shop/fdroid/repo`)](/en/guide/updates#f-droid) · [Obtainium](/en/guide/updates#obtainium)
 
 ### Android
 

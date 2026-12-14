@@ -1,0 +1,20 @@
+{
+  "configs": [
+    {
+      "id": "com.makdren.rvc",
+      "url": "https://github.com/makdren/RVC",
+      "author": "makdren",
+      "name": "RVC",
+      "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"apkFilterRegEx\":\"^RVC-[0-9].*\\\\.apk$\",\"autoApkFilterByArch\":true}"
+    }
+  ],
+  "icon": "https://raw.githubusercontent.com/makdren/RVC/main/fastlane/metadata/android/en-US/images/icon.png",
+  "categories": [
+    "privacy",
+    "utilities"
+  ],
+  "description": {
+    "en": "Fast open-source VPN client for Android & Android TV supporting Xray-core, xray-rust, AmneziaWG, and Remnawave subscriptions.",
+    "ru": "Быстрый open-source VPN-клиент для Android и Android TV: Xray-core, xray-rust, AmneziaWG и подписки Remnawave."
+  }
+}
