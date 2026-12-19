@@ -1,0 +1,3 @@
+• Veil protocol (veil://, VWP/1): link import, isolated :veil bridge with Xray routing and ping, optimized UDP multiplexer and 64 MiB Go memory limit.
+• Updated experimental xray-rust core to 0.12.0.
+• Adaptive User-Agent (Happ/1.0/RVC) for Auto-select and server descriptions, last subscription update timestamp, and removed Switch on failure.

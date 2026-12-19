@@ -14,6 +14,7 @@ enum class Protocol(val title: String) {
     HTTP("HTTP"),
     WIREGUARD("WireGuard"),
     AMNEZIAWG("AmneziaWG"),
+    VEIL("Veil"),
 }
 
 /** На какой сети показывать сервер: метки «only Wi-Fi» / «only Mobile» в имени, как в Happ и INCY. */
@@ -41,6 +42,9 @@ data class ProxyNode(
     /** AmneziaWG работает на отдельном движке, а не через Xray. */
     val usesAwgEngine: Boolean get() = protocol == Protocol.AMNEZIAWG
 
+    /** Veil работает через локальный мост (VWP/1) и исходящий прокси Xray. */
+    val usesVeilEngine: Boolean get() = protocol == Protocol.VEIL
+
     val networkOnly: NetworkOnly?
         get() = when {
             "only Wi-Fi" in name || "only WiFi" in name -> NetworkOnly.WIFI
@@ -52,6 +56,7 @@ data class ProxyNode(
 
     val securityIssue: String?
         get() = when {
+            protocol == Protocol.VEIL -> null
             (params["allowInsecure"] == "1" || params["insecure"] == "1") && pinnedCert == null -> "Без проверки сертификата"
             protocol == Protocol.VLESS && (security.isBlank() || security == "none") && !isJson -> "Без шифрования"
             protocol == Protocol.SOCKS || protocol == Protocol.HTTP -> "Прокси без шифрования"
@@ -65,6 +70,25 @@ data class ProxyNode(
     val tags: List<String>
         get() = buildList {
             add(protocol.title)
+            if (protocol == Protocol.VEIL) {
+                params["transports"].orEmpty().split(',')
+                    .map { it.trim().lowercase() }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+                    .take(2)
+                    .forEach { t ->
+                        add(
+                            when (t) {
+                                "reality" -> "Reality"
+                                "quic" -> "QUIC"
+                                "wss" -> "WSS"
+                                "masque" -> "MASQUE"
+                                else -> t.uppercase()
+                            },
+                        )
+                    }
+                return@buildList
+            }
             if (params["balancer"] == "1") {
                 add("Автовыбор")
                 return@buildList

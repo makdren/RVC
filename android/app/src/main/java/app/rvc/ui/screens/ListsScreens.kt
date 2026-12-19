@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rvc.core.model.ProxyNode
 import app.rvc.data.Subscription
 import app.rvc.ui.MainViewModel
+import app.rvc.ui.formatUpdatedAt
 import app.rvc.ui.components.DialogAction
 import app.rvc.ui.components.RvcDialog
 import app.rvc.ui.components.RvcTextField
@@ -188,7 +189,12 @@ private fun SubscriptionCard(vm: MainViewModel, sub: Subscription) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(sub.title, style = RvcType.headline, color = c.text)
-                Text("${sub.nodeCount} серв. · обновлено ${formatAgo(sub.updatedAt)}", style = RvcType.caption, color = c.textSecondary)
+                Text(
+                    if (sub.updatedAt > 0) "${sub.nodeCount} серв. · обновлено ${formatUpdatedAt(sub.updatedAt)}"
+                    else "${sub.nodeCount} серв. · не обновлялась",
+                    style = RvcType.caption,
+                    color = c.textSecondary,
+                )
             }
         }
         meta.description?.let { Text(it, style = RvcType.body, color = c.textSecondary, modifier = Modifier.padding(top = 10.dp)) }

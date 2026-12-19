@@ -24,6 +24,7 @@ import app.rvc.MainActivity
 import app.rvc.R
 import app.rvc.core.model.ProxyNode
 import app.rvc.core.parser.Base64Util
+import app.rvc.core.parser.VeilLink
 import app.rvc.core.parser.WgConf
 import app.rvc.core.xray.BuildOptions
 import app.rvc.core.xray.XrayConfigBuilder
@@ -32,6 +33,7 @@ import app.rvc.engine.AwgEngine
 import app.rvc.engine.AwgStats
 import app.rvc.engine.GeoManager
 import app.rvc.engine.NodeTester
+import app.rvc.engine.VeilEngine
 import app.rvc.engine.XrayEngine
 import app.rvc.engine.XrayRustConfig
 import app.rvc.engine.XrayRustEngine
@@ -119,7 +121,6 @@ class RvcVpnService : VpnService() {
     private var monitor: Job? = null
     private var lastNotification: String? = null
     @Volatile private var stopped = false
-    @Volatile private var lastFailover = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -169,6 +170,14 @@ class RvcVpnService : VpnService() {
             val ip = resolveIp(target.address) ?: error("Не удалось найти адрес сервера ${target.address}")
             awg = conf to (if (':' in ip) "[$ip]:${target.port}" else "$ip:${target.port}")
         } else {
+            val xrayTarget = if (target.usesVeilEngine) {
+                val user = veilToken(12)
+                val pass = veilToken(24)
+                val (_, port) = VeilEngine.start(this, target, user, pass, forVpn = true).getOrThrow()
+                XrayConfigBuilder.veilBridgeNode(target, port, user, pass)
+            } else {
+                target
+            }
             val routing = if (meta?.routingEnabled == false) null else store.activeRouting()
             val options = BuildOptions(
                 routing = routing,
@@ -184,12 +193,13 @@ class RvcVpnService : VpnService() {
                 } else {
                     null
                 },
+                extraDirectDomains = if (target.usesVeilEngine) VeilLink.veilHosts(target) else emptyList(),
             )
-            val raw = XrayConfigBuilder.build(target, options)
+            val raw = XrayConfigBuilder.build(xrayTarget, options)
             config = GeoManager.prepare(this, raw, routing)
         }
 
-        val useRust = awg == null && settings.coreEngine == CoreEngine.XRAY_RUST
+        val useRust = awg == null && settings.coreEngine == CoreEngine.XRAY_RUST && (!target.usesVeilEngine || !XrayEngine.isAvailable)
 
         if (settings.connectionMode == ConnectionMode.PROXY) {
             check(awg == null) { "AmneziaWG работает только в режиме VPN" }
@@ -331,6 +341,12 @@ class RvcVpnService : VpnService() {
         val ip = RustNet.dohResolve(node.address, url, resolve.dohIp).firstOrNull() ?: return node
         val params = if (node.params["sni"].isNullOrBlank() && node.security in setOf("tls", "reality")) node.params + ("sni" to node.address) else node.params
         return node.copy(address = ip, params = params)
+    }
+
+    private fun veilToken(length: Int): String {
+        val alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val random = java.security.SecureRandom()
+        return buildString(length) { repeat(length) { append(alphabet[random.nextInt(alphabet.length)]) } }
     }
 
     private fun resolveIp(host: String): String? {
@@ -510,7 +526,6 @@ class RvcVpnService : VpnService() {
                     VpnBus.failedChecks.value = failures
                     if (failures >= STALL_CHECKS) {
                         updateNotification(node.name, "Сервер не отвечает")
-                        if (App.store.settings.value.autoFailover) failover(node)
                     }
                 }
             }
@@ -519,25 +534,12 @@ class RvcVpnService : VpnService() {
         }
     }
 
-    /** Переключение на лучший по пингу узел той же подписки, не чаще раза в 2 минуты. */
-    private fun failover(stalled: ProxyNode) {
-        val now = System.currentTimeMillis()
-        if (now - lastFailover < 120_000) return
-        lastFailover = now
-        val pings = App.store.pings.value
-        val candidate = App.store.nodes.value[stalled.sourceId].orEmpty()
-            .filter { it.id != stalled.id }
-            .filter { (pings[it.id]?.ms ?: -1) > 0 }
-            .minByOrNull { pings[it.id]!!.ms } ?: return
-        App.store.select(candidate)
-        scope.launch { connect(candidate) }
-    }
-
     private fun teardownEngines() {
         monitor?.cancel()
         monitor = null
         XrayEngine.stop()
         XrayRustEngine.stop()
+        VeilEngine.stopVpn(this)
         AwgEngine.stop(this)
         VpnBus.traffic.value = Traffic()
         VpnBus.failedChecks.value = 0

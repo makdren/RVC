@@ -62,15 +62,25 @@ object NodeTester {
             background -> PROXY_CONCURRENCY_BACKGROUND
             else -> PROXY_CONCURRENCY
         }
-        val (udpOnly, rest) = nodes.partition { it.protocol == Protocol.AMNEZIAWG || it.protocol == Protocol.WIREGUARD }
+        val veilGate = Semaphore(if (background) 2 else 4)
+        suspend fun measureWithVeilGate(node: ProxyNode, measure: () -> Long): Long =
+            if (node.usesVeilEngine) veilGate.withPermit { runInterruptible { measure() } } else runInterruptible { measure() }
+
+        val (udpOnly, rest) = nodes.partition {
+            it.protocol == Protocol.AMNEZIAWG || it.protocol == Protocol.WIREGUARD ||
+                (it.protocol == Protocol.VEIL && it.params["udp_only"] == "1")
+        }
         if (udpOnly.isNotEmpty()) launch(Dispatchers.IO) {
             val gate = Semaphore(if (background) 8 else 16)
             udpOnly.forEach { node ->
                 launch {
                     gate.withPermit {
-                        // WireGuard через Xray проверяется по-настоящему; AmneziaWG и чужой VPN — только ICMP.
-                        val ms = if (node.protocol == Protocol.WIREGUARD && type != PingType.ICMP) proxyDelay(node, url)
-                        else runInterruptible { RustNet.icmpPing(node.address) }
+                        // WireGuard через Xray и Veil через собственный мост проверяются по-настоящему; AmneziaWG — только ICMP.
+                        val ms = when {
+                            node.usesVeilEngine && type != PingType.ICMP -> measureWithVeilGate(node) { proxyDelay(node, url) }
+                            node.protocol == Protocol.WIREGUARD && type != PingType.ICMP -> proxyDelay(node, url)
+                            else -> runInterruptible { RustNet.icmpPing(node.address) }
+                        }
                         send(node.id to ms)
                     }
                 }
@@ -81,7 +91,7 @@ object NodeTester {
                 val tcpable = rest.filter { it.protocol != Protocol.HYSTERIA2 && !it.isJson }
                 val results = runInterruptible { RustNet.tcpPing(tcpable.map { it.address to it.port }) }
                 tcpable.zip(results).forEach { (n, ms) -> send(n.id to ms) }
-                (rest - tcpable.toSet()).forEach { n -> send(n.id to runInterruptible { proxyDelay(n, url) }) }
+                (rest - tcpable.toSet()).forEach { n -> send(n.id to measureWithVeilGate(n) { proxyDelay(n, url) }) }
             }
             PingType.ICMP -> launch(Dispatchers.IO) {
                 val gate = Semaphore(if (background) 8 else 16)
@@ -89,11 +99,11 @@ object NodeTester {
             }
             PingType.PROXY -> launch(Dispatchers.IO) {
                 val gate = Semaphore(proxyConcurrency)
-                rest.forEach { node -> launch { gate.withPermit { send(node.id to runInterruptible { proxyDelay(node, url) }) } } }
+                rest.forEach { node -> launch { gate.withPermit { send(node.id to measureWithVeilGate(node) { proxyDelay(node, url) }) } } }
             }
             PingType.PROXY_HEAD -> launch(Dispatchers.IO) {
                 val gate = Semaphore(proxyConcurrency)
-                rest.forEach { node -> launch { gate.withPermit { send(node.id to runInterruptible { headDelay(node, url) }) } } }
+                rest.forEach { node -> launch { gate.withPermit { send(node.id to measureWithVeilGate(node) { headDelay(node, url) }) } } }
             }
         }
     }
@@ -101,6 +111,7 @@ object NodeTester {
     /** GET через отдельный экземпляр ядра (выбранного в настройках; при несовместимом конфиге — fallback на Xray-core). */
     fun proxyDelay(node: ProxyNode, url: String): Long {
         if (node.usesAwgEngine) return RustNet.icmpPing(node.address)
+        if (node.usesVeilEngine) return VeilEngine.delay(App.instance, node, url)
         val useRust = App.store.settings.value.coreEngine == CoreEngine.XRAY_RUST && XrayRustEngine.isAvailable
         if (!useRust && !XrayEngine.isAvailable) return RustNet.tcpPing(listOf(node.address to node.port)).first()
         if (useRust) {
@@ -129,6 +140,7 @@ object NodeTester {
     /** HEAD-запрос через временный SOCKS экземпляра ядра — без загрузки тела ответа. */
     fun headDelay(node: ProxyNode, url: String): Long {
         if (node.usesAwgEngine) return RustNet.icmpPing(node.address)
+        if (node.usesVeilEngine) return VeilEngine.delay(App.instance, node, url)
         return ProbeProxy.use(node) { proxy ->
             RustNet.delay(url, proxy, method = "HEAD", timeoutMs = PROXY_PING_TIMEOUT_MS)
         } ?: -1

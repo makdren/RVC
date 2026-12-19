@@ -33,8 +33,8 @@ data class SubscriptionUrl(val fetchUrl: String, val name: String?, val resolveA
 
 class SubscriptionRepository(private val context: Context, private val store: Store, private val routing: RoutingRepository) {
 
-    private fun headers(meta: ProviderMeta?): Map<String, String> {
-        return mapOf("User-Agent" to Hwid.USER_AGENT, "Accept" to "*/*")
+    private fun headers(userAgent: String = Hwid.USER_AGENT): Map<String, String> {
+        return mapOf("User-Agent" to userAgent, "Accept" to "*/*")
     }
 
     /** HWID уходит всегда: без него Remnawave с включённым лимитом устройств не отдаёт подписку. */
@@ -79,23 +79,27 @@ class SubscriptionRepository(private val context: Context, private val store: St
         if (removed(node)) app.rvc.vpn.RvcVpnService.stop(context)
     }
 
-    suspend fun updateAll(force: Boolean = true): Int = withContext(Dispatchers.IO) {
+    suspend fun updateAll(force: Boolean = true, reprobeCompat: Boolean = false): Int = withContext(Dispatchers.IO) {
         var ok = 0
         for (sub in store.subscriptions.value) {
             val due = force || System.currentTimeMillis() - sub.updatedAt > sub.effectiveIntervalHours * 3_600_000L
-            if (due && update(sub.id).isSuccess) ok++
+            if (due && update(sub.id, reprobeCompat = reprobeCompat).isSuccess) ok++
         }
         ok
     }
 
-    suspend fun update(id: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun update(id: String, reprobeCompat: Boolean = false): Result<Unit> = withContext(Dispatchers.IO) {
         val sub = store.subscriptions.value.firstOrNull { it.id == id } ?: return@withContext Result.failure(IllegalStateException("нет подписки"))
         val target = SubscriptionUrl.parse(sub.url)
         val timeout = (sub.meta.requestTimeoutSec ?: 12) * 1000L
+        val now = System.currentTimeMillis()
+        val cacheFresh = sub.compatCheckedAt > 0L && now - sub.compatCheckedAt < COMPAT_CACHE_MS
+        val preferCompat = !reprobeCompat && sub.compatUserAgent && cacheFresh
+        val allowCompatProbe = reprobeCompat || !cacheFresh
 
-        fun request(url: String, proxy: String? = null) = FetchRequest(
+        fun request(url: String, userAgent: String = Hwid.USER_AGENT, proxy: String? = null) = FetchRequest(
             url = url,
-            headers = headers(sub.meta),
+            headers = headers(userAgent),
             privateHeaders = privateHeaders(),
             timeoutMs = timeout,
             proxy = proxy,
@@ -106,12 +110,24 @@ class SubscriptionRepository(private val context: Context, private val store: St
             hostHeader = target.host.takeIf { url == target.fetchUrl },
         )
 
+        val compatUa = SubscriptionDelivery.COMPAT_USER_AGENT
         val loaded = SubscriptionDelivery.load(
             current = sub.url,
             sourceId = id,
             previousFallback = sub.meta.fallbackUrl,
             fetch = { RustNet.fetch(request(it)) },
-            fetchThroughTunnel = { throughTunnel { proxy -> RustNet.fetch(request(target.fetchUrl, proxy)) } },
+            fetchThroughTunnel = { throughTunnel { proxy -> RustNet.fetch(request(target.fetchUrl, proxy = proxy)) } },
+            preferCompat = preferCompat,
+            fetchCompat = if (allowCompatProbe || preferCompat) {
+                { url -> RustNet.fetch(request(url, userAgent = compatUa)) }
+            } else {
+                null
+            },
+            fetchCompatThroughTunnel = if (allowCompatProbe || preferCompat) {
+                { throughTunnel { proxy -> RustNet.fetch(request(target.fetchUrl, userAgent = compatUa, proxy = proxy)) } }
+            } else {
+                null
+            },
         ).getOrElse { error ->
             store.updateSubscription(id) { it.copy(error = error.message) }
             return@withContext Result.failure(error)
@@ -124,7 +140,7 @@ class SubscriptionRepository(private val context: Context, private val store: St
         store.updateSubscription(id) {
             it.copy(
                 url = loaded.migratedUrl ?: it.url,
-                updatedAt = System.currentTimeMillis(),
+                updatedAt = now,
                 error = when {
                     parsed.meta.hwidMaxDevicesReached -> "Достигнут лимит устройств для подписки"
                     parsed.meta.hwidNotSupported && parsed.nodes.isEmpty() -> "Провайдер требует HWID"
@@ -135,6 +151,8 @@ class SubscriptionRepository(private val context: Context, private val store: St
                 rawMeta = parsed.rawMeta,
                 notices = parsed.notices,
                 nodeCount = parsed.nodes.size,
+                compatUserAgent = loaded.usedCompatUserAgent,
+                compatCheckedAt = if (loaded.compatProbed || (allowCompatProbe && !loaded.usedCompatUserAgent)) now else it.compatCheckedAt,
             )
         }
         applyProviderSettings(id, parsed.meta, parsed.routingLinks)
@@ -239,5 +257,9 @@ class SubscriptionRepository(private val context: Context, private val store: St
         val existing = store.nodes.value[ProxyNode.MANUAL_SOURCE].orEmpty()
         store.setNodes(ProxyNode.MANUAL_SOURCE, existing.filterNot { it.id == nodeId })
         stopIfRunning { it.id == nodeId }
+    }
+
+    private companion object {
+        const val COMPAT_CACHE_MS = 24 * 3_600_000L
     }
 }

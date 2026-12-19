@@ -12,6 +12,7 @@
 | WireGuard | `wireguard://privateKey@host:port?publickey=&address=&mtu=&reserved=1,2,3&presharedkey=#Name` |
 | AmneziaWG | `amneziawg://` or `awg://<base64url .conf>#Name` |
 | AmneziaVPN | `vpn://…` — link from AmneziaVPN and compatible panels (3x-ui): uses AmneziaWG, WireGuard, or Xray from the default container |
+| Veil | `veil://host:port?…#Name` — Veil protocol (`VWP/1`) |
 
 **Server description** below the name: `#Name?serverDescription=<base64>` (for VMess use the `serverDescription` field; for JSON use `meta.serverDescription`).
 
@@ -19,4 +20,4 @@
 
 **Leading flag emoji** (`🇩🇪 Germany`) is rendered as a circular country flag to the left of the name. Without an emoji, RVC tries to infer the country from the name (`Germany`, `Netherlands`).
 
-WireGuard runs through Xray-core, so routing rules apply to it. AmneziaWG runs on a separate engine (`amneziawg-go`) and does not support routing rules: all traffic goes through it except excluded apps.
+WireGuard and Veil run through Xray-core (Veil via the local `:veil` bridge on Android and `rvc-veil.exe` on Windows), so routing rules apply to them. AmneziaWG runs on a separate engine (`amneziawg-go`) and does not support routing rules: all traffic goes through it except excluded apps.

@@ -28,7 +28,7 @@ When uninstalling, the 1.0.0 installer removes its entire directory, including u
 
 Copy a subscription link and press **Ctrl+V** inside the RVC window — or paste it on the **Subscriptions** page. `happ://`, `incy://`, and `rvc://` links opened from a browser also launch RVC.
 
-You can import compatible sing-box servers and Base64-encoded JSON subscriptions. See [supported formats](/en/provider/subscription#body-formats).
+You can import server links (including `veil://`), compatible sing-box servers, and Base64-encoded JSON subscriptions. See [supported formats](/en/provider/subscription#body-formats). The provider card and **Subscriptions** page show the last update date and time.
 
 If a subscription was sent as an image, click **QR code from image** on the **Subscriptions** page, choose the file, and confirm import.
 
@@ -47,7 +47,7 @@ The speedometer icon in **Quick select** pings all locations. To ping a single s
 | Local ports | None | `127.0.0.1:10808` (SOCKS5), `127.0.0.1:10809` (HTTP) |
 | Windows system proxy | — | Optional, uses the HTTP port; previous settings are restored on disconnect |
 
-In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. Provider network exclusions (`exclude-routes`) are respected.
+In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. Provider network exclusions (`exclude-routes`) are respected. After Windows wakes from sleep, the tunnel automatically reconnects.
 
 If RVC is running without administrator rights, connecting in VPN mode offers to restart elevated (UAC prompt) or switch to proxy mode.
 

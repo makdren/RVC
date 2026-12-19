@@ -325,7 +325,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         updating = true
         viewModelScope.launch {
             val ok = try {
-                App.subscriptions.updateAll(force = true).also { App.routing.refreshAuto() }
+                App.subscriptions.updateAll(force = true, reprobeCompat = true).also { App.routing.refreshAuto() }
             } finally {
                 updating = false
             }
@@ -343,7 +343,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         updating = true
         viewModelScope.launch {
             try {
-                App.subscriptions.update(id)
+                App.subscriptions.update(id, reprobeCompat = true)
                     .onSuccess { toast("Подписка обновлена"); _haptics.tryEmit(true) }
                     .onFailure { toast(app.rvc.core.UserMessage.readable(it.message)); _haptics.tryEmit(false) }
             } finally {

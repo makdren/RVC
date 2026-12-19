@@ -43,6 +43,8 @@ data class BuildOptions(
     val proxy: ProxyListen? = null,
     /** TUN на Windows (wintun): адаптер, адреса, маршруты и фильтры утечек настраивает само ядро. */
     val windowsTun: WindowsTun? = null,
+    /** Домены, которые всегда резолвятся через прямой DNS (например, адрес сервера Veil при поднятом TUN). */
+    val extraDirectDomains: List<String> = emptyList(),
 )
 
 /**
@@ -99,6 +101,22 @@ object XrayConfigBuilder {
 
     fun build(node: ProxyNode, options: BuildOptions = BuildOptions(), forTest: Boolean = false): String =
         if (node.isJson) patchFull(node, options, forTest) else generate(node, options, forTest)
+
+    /**
+     * Синтетический SOCKS5-узел для моста локального движка (например, Veil) внутрь Xray.
+     */
+    fun veilBridgeNode(node: ProxyNode, port: Int, user: String, pass: String): ProxyNode = ProxyNode(
+        id = node.id,
+        protocol = Protocol.SOCKS,
+        name = node.name,
+        address = "127.0.0.1",
+        port = port,
+        secret = pass,
+        params = mapOf("user" to user),
+        raw = "",
+        sourceId = node.sourceId,
+        description = node.description,
+    )
 
     /**
      * Временный экземпляр для запроса через туннель: SOCKS только на 127.0.0.1, случайный порт
@@ -271,7 +289,7 @@ object XrayConfigBuilder {
         val p = profile ?: RoutingProfile.GLOBAL
         val remote = dnsServer(p.remoteDnsType, p.remoteDnsDomain, p.remoteDnsIp)
         val domestic = dnsServer(p.domesticDnsType, p.domesticDnsDomain, p.domesticDnsIp)
-        val directDomains = p.directSites.filter(::isDomainRule)
+        val directDomains = (p.directSites.filter(::isDomainRule) + o.extraDirectDomains.map { "full:$it" }).distinct()
         val proxyDomains = p.proxySites.filter(::isDomainRule)
         return buildJsonObject {
             putJsonObject("hosts") {
@@ -349,6 +367,17 @@ object XrayConfigBuilder {
                 addJsonObject {
                     putJsonArray("inboundTag") { add(DNS_INTERNAL_TAG) }
                     put("outboundTag", PROXY_TAG)
+                }
+            } else if (o.extraDirectDomains.isNotEmpty()) {
+                addJsonObject {
+                    putJsonArray("inboundTag") { add(DNS_INTERNAL_TAG) }
+                    putJsonArray("ip") { add(RoutingProfile.GLOBAL.domesticDnsIp) }
+                    put("outboundTag", DIRECT_TAG)
+                }
+                addJsonObject {
+                    putJsonArray("inboundTag") { add(DNS_INTERNAL_TAG) }
+                    putJsonArray("domain") { o.extraDirectDomains.forEach { add("full:$it") } }
+                    put("outboundTag", DIRECT_TAG)
                 }
             }
             addJsonObject {
@@ -559,6 +588,7 @@ object XrayConfigBuilder {
         }
 
         Protocol.AMNEZIAWG -> error("AmneziaWG запускается отдельным движком")
+        Protocol.VEIL -> error("Veil запускается через локальный мост")
     }
 
     private fun stream(n: ProxyNode, dialer: String?): JsonObject = buildJsonObject {

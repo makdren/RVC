@@ -33,7 +33,7 @@ Remnawave only returns host server descriptions (`serverDescription`) to "extend
 With `XRAY_JSON`, the client receives your entire template: routing, DNS, and balancers. If a virtual host template includes a balancer (for example, `leastLoad` with `burstObservatory`, see [Xray JSON Advanced](https://docs.rw/learn/xray-json-advanced)), RVC displays it as "Auto-select".
 
 ::: warning Without the rule
-RVC falls through to the default `Fallback Base64` rule and receives `XRAY_BASE64`. The subscription will still work, but without template balancers or server descriptions. Enabling "Serve JSON at base subscription" does not help here: the panel applies it only to its built-in client list.
+If no rule for `^RVC` is configured, RVC automatically probes `User-Agent: Happ/1.0/RVC` whenever a response lacks a balancer or server descriptions, and switches to it only if doing so strictly adds "Auto-select" or descriptions without losing servers. Still, adding an explicit `^RVC` rule is recommended so the panel responds in a single request.
 :::
 
 ## Device limit

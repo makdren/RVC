@@ -12,6 +12,7 @@
 | WireGuard | `wireguard://privateKey@host:port?publickey=&address=&mtu=&reserved=1,2,3&presharedkey=#Имя` |
 | AmneziaWG | `amneziawg://` или `awg://<base64url .conf>#Имя` |
 | AmneziaVPN | `vpn://…` — ссылка AmneziaVPN и совместимых панелей (3x-ui): AmneziaWG, WireGuard или Xray из контейнера по умолчанию |
+| Veil | `veil://host:port?…#Имя` — протокол Veil (`VWP/1`) |
 
 **Описание сервера** под именем: `#Имя?serverDescription=<base64>` (для VMess — поле `serverDescription`, для JSON — `meta.serverDescription`).
 
@@ -19,4 +20,4 @@
 
 **Флаг в начале имени** (`🇩🇪 Германия`) показывается круглым флагом страны слева от имени. Без эмодзи страна угадывается по названию (`Germany`, `Нидерланды`).
 
-WireGuard работает через ядро Xray, поэтому для него действует маршрутизация. AmneziaWG работает на отдельном движке (amneziawg-go) и маршрутизацию не поддерживает: через него идёт весь трафик, кроме исключённых приложений.
+WireGuard и Veil работают через ядро Xray (Veil — через локальный мост `:veil` на Android и `rvc-veil.exe` на Windows), поэтому для них действует маршрутизация. AmneziaWG работает на отдельном движке (amneziawg-go) и маршрутизацию не поддерживает: через него идёт весь трафик, кроме исключённых приложений.

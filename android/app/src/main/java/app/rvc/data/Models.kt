@@ -88,7 +88,6 @@ data class AppSettings(
     val notifyProvider: Boolean = true,
     val notifyExpire: Boolean = true,
     val hideVpnIcon: Boolean = false,
-    val autoFailover: Boolean = true,
     val haptics: Boolean = true,
     val interactiveGlass: Boolean = true,
 )
@@ -109,6 +108,8 @@ data class Subscription(
     val intervalHours: Int? = null,
     val lastExpireNotice: Long = 0,
     val importedVia: String? = null,
+    val compatUserAgent: Boolean = false,
+    val compatCheckedAt: Long = 0,
 ) {
     val title: String get() = name?.takeIf { it.isNotBlank() } ?: meta.title ?: hostOf(url)
 

@@ -67,15 +67,15 @@ object SubscriptionParser {
                     }
                     return@forEach
                 }
-                val node = LinkParser.parse(line, sourceId)
-                if (node == null) {
+                val parsedNodes = LinkParser.parseAll(line, sourceId)
+                if (parsedNodes.isEmpty()) {
                     val scheme = line.substringBefore("://", "").lowercase()
                     if (scheme.isNotEmpty() && scheme.length <= 16 && scheme !in setOf("http", "https")) {
                         skipped[scheme] = (skipped[scheme] ?: 0) + 1
                     }
                     return@forEach
                 }
-                add(node)
+                parsedNodes.forEach(::add)
             }
         }
 

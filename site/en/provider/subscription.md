@@ -6,7 +6,7 @@ On every subscription request, RVC sends device headers that Remnawave uses to c
 
 | Header | Example | Description |
 | :-- | :-- | :-- |
-| `User-Agent` | `RVC/1.0.3` | Always `RVC/<version>`, cannot be changed. Used by the panel to choose the response format |
+| `User-Agent` | `RVC/1.3.3` | `RVC/<version>` by default (when balancer or server descriptions are missing, RVC can automatically probe `Happ/1.0/RVC`) |
 | `x-hwid` | `0CC407AE-A887-812A-E308-DC1876745368` | Device identifier |
 | `X-Device-ID` | same value | Duplicate of `x-hwid` for servers expecting this header |
 | `x-device-os` | `Android` | Operating system |
@@ -32,7 +32,7 @@ To migrate users, send `new-url` with the full HTTPS URL or `new-domain` with th
 | Format | Example |
 | :-- | :-- |
 | Base64-encoded server links (standard or URL-safe) | `dmxlc3M6Ly8...` |
-| Plaintext links, one per line | `vless://…`, `hy2://…`, `awg://…` |
+| Plaintext links, one per line | `vless://…`, `hy2://…`, `veil://…`, `awg://…` |
 | JSON array of full Xray configs (Remnawave `XRAY_JSON`) | `[{"remarks":"🇩🇪 DE","outbounds":[…]}]` |
 | Single Xray config | `{"inbounds":[…],"outbounds":[…]}` |
 | sing-box JSON with compatible outbound servers (Android 1.2.4+, Windows 1.1.7+) | `{"outbounds":[{"type":"vless","tag":"DE","server":"vpn.example.com",…}]}` |

@@ -8,7 +8,7 @@
 
 Subscription servers are shown with circular country flags. The flag is read from the leading emoji (`🇩🇪 Germany`), or from the country name (`Germany`, `Netherlands`) when no emoji is present. Servers without a recognized country display a globe icon.
 
-**Auto-select** (lightning bolt) is a load-balanced server from the provider's `XRAY_JSON` template: the core automatically picks the fastest server in the pool and switches if one stops responding. For Auto-select to arrive intact, Remnawave providers need [one Response Rule](/en/provider/#response-rules).
+**Auto-select** (lightning bolt) is a load-balanced server from the provider's `XRAY_JSON` template: the core automatically picks the fastest server in the pool and switches if one stops responding. For Auto-select to arrive intact, Remnawave providers are recommended to add [one Response Rule](/en/provider/#response-rules) (if absent, RVC also automatically probes `Happ/1.0/RVC`).
 
 Below the name, you see the provider's description or the protocol and transport (`VLESS · xhttp`). Servers tagged `only Wi-Fi` appear only on Wi-Fi; `only Mobile` servers appear only on mobile data.
 
@@ -34,7 +34,3 @@ Many Wi-Fi routers and carriers drop ICMP completely, causing every server to sh
 :::
 
 If another app's VPN is active, TCP and ICMP go through its tunnel and report its local latency (often 1 ms). In that case, RVC automatically measures through the core.
-
-## Failover Switching
-
-With **Switch on failure** enabled, RVC checks the tunnel once a minute while the app is open (and less often in the background). If the server stops responding, VPN switches to the lowest-ping server in the same subscription.

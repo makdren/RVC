@@ -89,7 +89,7 @@ class XrayRustConfigTest {
     @Test
     fun legacyAppSettingsDefaultsToXrayCore() {
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val decoded = json.decodeFromString(AppSettings.serializer(), """{"mtu":8500,"ipv6":false}""")
+        val decoded = json.decodeFromString(AppSettings.serializer(), """{"mtu":8500,"ipv6":false,"autoFailover":true}""")
         assertEquals(CoreEngine.XRAY, decoded.coreEngine)
         assertTrue("interactiveGlass should default to true", decoded.interactiveGlass)
 
@@ -100,6 +100,13 @@ class XrayRustConfigTest {
         val roundTrip = json.decodeFromString(AppSettings.serializer(), encoded)
         assertEquals(CoreEngine.XRAY_RUST, roundTrip.coreEngine)
         assertFalse("interactiveGlass=false should round-trip", roundTrip.interactiveGlass)
+    }
+
+    @Test
+    fun formatUpdatedAtFormatsTimestampAndEmptyState() {
+        assertEquals("не обновлялась", app.rvc.ui.formatUpdatedAt(0L))
+        val formatted = app.rvc.ui.formatUpdatedAt(1_700_000_000_000L)
+        assertTrue("unexpected format: $formatted", Regex("""\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}""").matches(formatted))
     }
 
     @Test

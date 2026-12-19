@@ -16,13 +16,13 @@ Your provider gives you a subscription link in your account dashboard, on the su
 
 - **From clipboard.** Copy the link and tap **From clipboard** on the home screen.
 - **Button on the subscription page.** The add button on the subscription page opens RVC directly; the app asks whether to add the subscription.
-- **Manually.** Tap **+** in the header → **Enter link**. You can paste one or more server links (`vless://…`, `hy2://…`), a WireGuard / AmneziaWG configuration, or JSON with [compatible sing-box servers](/en/provider/subscription#body-formats).
+- **Manually.** Tap **+** in the header → **Enter link**. You can paste one or more server links (`vless://…`, `hy2://…`, `veil://…`), a WireGuard / AmneziaWG configuration, or JSON with [compatible sing-box servers](/en/provider/subscription#body-formats).
 - **Share.** You can share text containing a link to RVC from any app.
 - **QR code.** Tap **+** → **Scan QR** to open the camera, or **QR from image** to read a code from a file. Check the recognized link and tap **Add**.
 
 For TVs, there is a dedicated [Android TV interface](/en/guide/android-tv) that lets you transfer a subscription from your phone via QR code.
 
-Once added, a provider card appears on the home screen with remaining traffic, expiration date, and quick links. The round button next to the announcement refreshes that subscription; if there is no announcement, the button is in the card header.
+Once added, a provider card appears on the home screen with remaining traffic, expiration date, last update timestamp, and quick links. The round button next to the announcement refreshes that subscription; if there is no announcement, the button is in the card header.
 
 ## Connecting
 
@@ -65,7 +65,7 @@ In the same section, you can disable **Interactive Liquid Glass** (moving highli
 
 | Section | What's inside |
 | :-- | :-- |
-| Connection | Routing, split tunneling, VPN core selection (`Xray-core` or experimental `xray-rust`), kill switch, system "Always-on VPN", auto-connect on launch and after reboot, failover switching on server error |
+| Connection | Routing, split tunneling, VPN core selection (`Xray-core` or experimental `xray-rust`), kill switch, system "Always-on VPN", auto-connect on launch and after reboot |
 | Network | Bypass local network, IPv6, traffic analysis (sniffing), TLS fragmentation, MTU, hide VPN icon |
 | Subscriptions & ping | Auto-update, update and ping on launch, [ping type](/en/guide/locations#ping-types), sorting |
 | Notifications | Provider push messages, subscription expiration reminders |

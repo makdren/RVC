@@ -1,10 +1,12 @@
 package app.rvc.core
 
+import app.rvc.core.model.isAuto
 import app.rvc.core.provider.FetchResponse
 import app.rvc.core.provider.ProviderMeta
 import app.rvc.core.provider.SubscriptionDelivery
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -84,5 +86,96 @@ class SubscriptionDeliveryTest {
         })
         assertTrue(result.isFailure)
         assertEquals(listOf(main), requests)
+    }
+
+    private val fullExtendedJson = """
+        [
+          {"remarks":"🇩🇪 DE","meta":{"serverDescription":"Низкая задержка"},"outbounds":[{"tag":"proxy","protocol":"vless","settings":{"vnext":[{"address":"de.example.com","port":443,"users":[{"id":"u"}]}]}}]},
+          {"remarks":"⚡ Автовыбор","outbounds":[{"tag":"p1","protocol":"vless","settings":{"vnext":[{"address":"a.example.com","port":443,"users":[{"id":"u"}]}]}},{"tag":"p2","protocol":"vless","settings":{"vnext":[{"address":"b.example.com","port":443,"users":[{"id":"u"}]}]}}],"routing":{"balancers":[{"tag":"bal","selector":["p"]}]}}
+        ]
+    """.trimIndent()
+
+    @Test
+    fun skipsCompatProbeWhenPrimaryAlreadyHasBalancerAndDescriptions() {
+        var compatCalls = 0
+        val loaded = SubscriptionDelivery.load(
+            main,
+            "sub",
+            null,
+            fetch = { FetchResponse(true, 200, body = fullExtendedJson) },
+            fetchCompat = { compatCalls++; error("Should not probe compat") },
+        ).getOrThrow()
+        assertEquals(0, compatCalls)
+        assertFalse(loaded.usedCompatUserAgent)
+        assertFalse(loaded.compatProbed)
+        assertTrue(loaded.subscription.nodes.any { it.isAuto })
+        assertTrue(loaded.subscription.nodes.any { it.description == "Низкая задержка" })
+    }
+
+    @Test
+    fun upgradesToCompatWhenPrimaryLacksBalancerOrDescription() {
+        var compatUrl: String? = null
+        val loaded = SubscriptionDelivery.load(
+            main,
+            "sub",
+            null,
+            fetch = { response() },
+            fetchCompat = { url ->
+                compatUrl = url
+                FetchResponse(true, 200, body = fullExtendedJson)
+            },
+        ).getOrThrow()
+        assertEquals(main, compatUrl)
+        assertTrue(loaded.usedCompatUserAgent)
+        assertTrue(loaded.compatProbed)
+        assertEquals(2, loaded.subscription.nodes.size)
+        assertTrue(loaded.subscription.nodes.any { it.isAuto })
+        assertTrue(loaded.subscription.nodes.any { it.description == "Низкая задержка" })
+    }
+
+    @Test
+    fun keepsPrimaryWhenCompatFailsOrDoesNotImprove() {
+        for (compatReply in listOf(FetchResponse(status = 500), response())) {
+            val loaded = SubscriptionDelivery.load(
+                main,
+                "sub",
+                null,
+                fetch = { response() },
+                fetchCompat = { compatReply },
+            ).getOrThrow()
+            assertFalse(loaded.usedCompatUserAgent)
+            assertTrue(loaded.compatProbed)
+            assertEquals(1, loaded.subscription.nodes.size)
+        }
+    }
+
+    @Test
+    fun cachedCompatUsesSingleRequestAndFallsBackToPrimaryWhenCompatDegrades() {
+        var primaryCalls = 0
+        var compatCalls = 0
+        val fast = SubscriptionDelivery.load(
+            main,
+            "sub",
+            null,
+            fetch = { primaryCalls++; response() },
+            preferCompat = true,
+            fetchCompat = { compatCalls++; FetchResponse(true, 200, body = fullExtendedJson) },
+        ).getOrThrow()
+        assertEquals(0, primaryCalls)
+        assertEquals(1, compatCalls)
+        assertTrue(fast.usedCompatUserAgent)
+
+        val fallback = SubscriptionDelivery.load(
+            main,
+            "sub",
+            null,
+            fetch = { primaryCalls++; FetchResponse(true, 200, body = fullExtendedJson) },
+            preferCompat = true,
+            fetchCompat = { compatCalls++; FetchResponse(status = 403) },
+        ).getOrThrow()
+        assertEquals(1, primaryCalls)
+        assertEquals(2, compatCalls)
+        assertFalse(fallback.usedCompatUserAgent)
+        assertTrue(fallback.compatProbed)
     }
 }

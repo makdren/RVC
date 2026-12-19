@@ -249,9 +249,6 @@ fun SettingsScreen(vm: MainViewModel) {
                 "boot" to {
                     ToggleRow("После перезагрузки", "Включать VPN, если он был включён", Icons.Rounded.AutoMode, s.autoStartOnBoot) { v -> vm.updateSettings { it.copy(autoStartOnBoot = v) } }
                 },
-                "failover" to {
-                    ToggleRow("Переключаться при сбое", "Если сервер перестал отвечать — на лучший по пингу", Icons.Rounded.SwapHoriz, s.autoFailover) { v -> vm.updateSettings { it.copy(autoFailover = v) } }
-                },
             ),
         )
         settingsSection(
@@ -521,7 +518,7 @@ fun AboutScreen(vm: MainViewModel) {
             GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
                 Wordmark(Modifier.height(30.dp))
                 Text("Версия ${BuildConfig.VERSION_NAME}", style = RvcType.body, color = c.textSecondary, modifier = Modifier.padding(top = 10.dp))
-                Text("Клиент для VLESS, VMess, Trojan, Shadowsocks, Hysteria2, SOCKS5, HTTP, WireGuard и AmneziaWG. " +
+                Text("Клиент для VLESS, VMess, Trojan, Shadowsocks, Hysteria2, SOCKS5, HTTP, WireGuard, AmneziaWG и Veil. " +
                     "Совместим с Remnawave, подписками Happ и INCY.", style = RvcType.body, color = c.textSecondary, modifier = Modifier.padding(top = 6.dp))
             }
         }
@@ -533,9 +530,12 @@ fun AboutScreen(vm: MainViewModel) {
                 ListRow("Ядро xray-rust", value = rustVersion ?: "нет", icon = Icons.Rounded.Memory)
                 Divider()
                 val context = LocalContext.current
-                // Версию отдаёт процесс :awg; запрос через Binder — не в главном потоке.
+                // Версию отдают процессы :awg и :veil; запросы через Binder — не в главном потоке.
                 val awgVersion by produceState<String?>("…") { value = withContext(Dispatchers.IO) { AwgEngine.version(context) } ?: "нет" }
                 ListRow("AmneziaWG", value = awgVersion ?: "нет", icon = Icons.Rounded.Info)
+                Divider()
+                val veilVersion by produceState<String?>("…") { value = withContext(Dispatchers.IO) { app.rvc.engine.VeilEngine.version(context) } ?: "нет" }
+                ListRow("Veil", value = veilVersion ?: "нет", icon = Icons.Rounded.Info)
                 Divider()
                 ListRow("Сетевой модуль", value = RustNet.version ?: "нет", icon = Icons.Rounded.Info)
                 Divider()
@@ -558,7 +558,7 @@ fun AboutScreen(vm: MainViewModel) {
         }
         item {
             Text(
-                "Сторонние компоненты: Xray-core и AndroidLibXrayLite (MPL-2.0), xray-rust (MPL-2.0), amneziawg-go и amneziawg-android (MIT/Apache-2.0), " +
+                "Сторонние компоненты: Xray-core и AndroidLibXrayLite (MPL-2.0), xray-rust (MPL-2.0), amneziawg-go и amneziawg-android (MIT/Apache-2.0), Veil (Apache-2.0), " +
                     "Rust: reqwest, rustls, tokio, memmap2 (MIT/Apache-2.0), шрифт Inter (OFL), флаги circle-flags (MIT), ключ ссылок crypt1 — @incy/link-encoder (MIT).",
                 style = RvcType.caption, color = c.textTertiary, modifier = Modifier.padding(horizontal = 6.dp),
             )

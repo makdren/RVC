@@ -17,6 +17,17 @@ object ProbeProxy {
 
     fun <T> use(node: ProxyNode, block: (proxyUrl: String) -> T): T? {
         if (node.usesAwgEngine) return null
+        if (node.usesVeilEngine) {
+            val user = token(12)
+            val pass = token(24)
+            val ctx = App.instance
+            val (handle, port) = VeilEngine.start(ctx, node, user, pass, forVpn = false).getOrNull() ?: return null
+            return try {
+                block("socks5h://$user:$pass@127.0.0.1:$port")
+            } finally {
+                VeilEngine.stop(ctx, handle)
+            }
+        }
         val useRust = App.store.settings.value.coreEngine == CoreEngine.XRAY_RUST && XrayRustEngine.isAvailable
         if (!useRust && !XrayEngine.isAvailable) return null
         val port = runCatching { ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort } }.getOrNull() ?: return null

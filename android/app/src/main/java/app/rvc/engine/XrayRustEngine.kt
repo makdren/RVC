@@ -20,7 +20,7 @@ import java.io.File
  * или открывает экран «О приложении».
  */
 object XrayRustEngine {
-    const val CORE_VERSION = "0.11.0"
+    const val CORE_VERSION = "0.12.0"
     const val DNS_ANCHOR = XrayTunInterface.DNS_ANCHOR
     private const val MEASURE_TIMEOUT_MS = 10_000L
 

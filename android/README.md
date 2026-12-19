@@ -8,18 +8,20 @@
 ## Протоколы
 
 VLESS (Reality, XTLS-Vision, xhttp/splithttp, ws, grpc, httpupgrade, mKCP), VMess, Trojan, Shadowsocks (вкл. 2022),
-Hysteria2 (obfs salamander, port hopping), SOCKS5, HTTP/HTTPS-прокси, WireGuard (через Xray), AmneziaWG 1.5/2.0/3.x (amneziawg-go v3.1).
+Hysteria2 (obfs salamander, port hopping), SOCKS5, HTTP/HTTPS-прокси, WireGuard (через Xray), AmneziaWG 1.5/2.0/3.x (amneziawg-go v3.1), Veil (`veil://`, `VWP/1` через локальный мост `:veil` + Xray).
 Полные JSON-конфигурации Xray (Remnawave XRAY_JSON) с балансировщиками и observatory.
 
 | Компонент | Версия |
 | :-- | :-- |
 | Xray-core (AndroidLibXrayLite) | 26.11.9 |
+| xray-rust (`xray-rust-mobile`, опционально) | 0.12.0 |
 | amneziawg-go (JNI-адаптер amneziawg-android) | 3.1.20261116 |
+| Veil (`rvcbridge` / `libveil-go.so`) | Veil 0.7.0 |
 | Сетевой модуль на Rust (`rust/rvcnet`) | reqwest + rustls, tokio, memmap2 |
 
 ## Совместимость с Remnawave, Happ и INCY
 
-- **HWID всегда отправляется**: `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`, `User-Agent: RVC/<версия>` (в Remnawave добавьте Response Rule `user-agent CONTAINS RVC → XRAY_JSON`, чтобы работали автовыбор и балансировщики). Работает лимит устройств Remnawave; ответы `x-hwid-max-devices-reached` / `x-hwid-not-supported` показываются пользователю.
+- **HWID всегда отправляется**: `x-hwid`, `x-device-os`, `x-ver-os`, `x-device-model`, `User-Agent: RVC/<версия>` (в Remnawave рекомендуется добавить Response Rule `^RVC → XRAY_JSON`; при его отсутствии клиент автоматически пробует `Happ/1.0/RVC`, если ответ не содержит балансировщик или описания серверов). Работает лимит устройств Remnawave; ответы `x-hwid-max-devices-reached` / `x-hwid-not-supported` показываются пользователю.
 - Форматы подписки: base64, plain text, JSON-массив конфигураций Xray, `.conf` WireGuard/AmneziaWG, `amneziawg://`/`awg://`, JSON-контейнер AmneziaWG от INCY.
 - Заголовки и строки `#key: value` в теле: `profile-title` (в т.ч. `base64:` с описанием), `profile-description`, `subscription-userinfo` (включая `0` — скрыть), `profile-update-interval`, `support-url`, `support-email`, `profile-web-page-url`/`homepage`, `announce`, `announce-url`, `premium-url`, `banner-*`, `expiry-banner-*`, `sub-info-*`, `sub-expire`, `notification-subs-expire`, `hide-url`, `hide-check`, `new-url`, `new-domain`, `fallback-url`, `routing`, `autorouting`, `routing-enable`, `sort-order`/`subscriptions-sort-type`, `per-app-proxy-*`, `fragmentation-*`, `noises-*`, `server-address-resolve-*`, `subscription-autoconnect(-type)`, `subscription-ping-onopen-enabled`, `subscription-auto-update-(open-)enable`, `ping-type`, `check-url-via-proxy`, `mux-*`, `sniffing-enable`, `exclude-routes(-set)`, `xray-tun-mtu`, `hide-vpn-icon`, `providerid`, `subscription-request-timeout`, `dont-use-filter`, метки серверов `only Wi-Fi` / `only Mobile`, описание сервера `#Имя?serverDescription=base64`.
 - Логотип провайдера: заголовок `profile-logo-url` (https, PNG/JPEG/WebP).

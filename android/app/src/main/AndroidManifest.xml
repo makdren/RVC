@@ -78,6 +78,7 @@
                 <data android:scheme="wireguard" />
                 <data android:scheme="awg" />
                 <data android:scheme="amneziawg" />
+                <data android:scheme="veil" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -102,11 +103,16 @@
                 android:value="vpn" />
         </service>
 
-        <!-- AmneziaWG в своём процессе: два рантайма Go (Xray и amneziawg-go) в одном процессе несовместимы. -->
+        <!-- AmneziaWG и Veil в своих процессах: два рантайма Go (Xray, amneziawg-go, libveil-go) в одном процессе несовместимы. -->
         <service
             android:name=".engine.AwgService"
             android:exported="false"
             android:process=":awg" />
+
+        <service
+            android:name=".engine.VeilService"
+            android:exported="false"
+            android:process=":veil" />
 
         <service
             android:name=".vpn.QsTileService"

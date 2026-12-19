@@ -13,6 +13,7 @@
 
 ```sh
 ./scripts/fetch-natives.sh   # собирает Xray и AmneziaWG из зафиксированных исходников, проверяет и урезает геобазы
+python scripts/build-veil.py # собирает libveil-go.so для четырёх ABI
 ./scripts/build-rust.sh      # librvcnet.so для четырёх ABI
 ./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.2.2
 ```
@@ -64,6 +65,7 @@ RVC читает `update.json` из последнего Android-релиза п
 
 ```sh
 desktop/scripts/build-natives.sh    # rvc-core.exe (Go + Xray-core), rvcnet.dll, wintun.dll и геобазы → desktop/resources/windows
+python desktop/scripts/build-veil.py # rvc-veil.exe → desktop/resources/windows
 ./gradlew :desktop:test :desktop:createReleaseDistributable -PrvcDesktopVersion=1.1.4
 powershell -File desktop/installer/build-cds.ps1 -AppDir desktop/build/compose/binaries/main-release/app/RVC
 powershell -File desktop/installer/build-portable.ps1 -Version 1.1.4 -OutDir dist

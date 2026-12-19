@@ -1,5 +1,6 @@
 package app.rvc.ui.screens
 
+import app.rvc.ui.formatUpdatedAt
 import app.rvc.ui.components.SelectionMark
 import app.rvc.vpn.Traffic
 import androidx.compose.runtime.State
@@ -621,12 +622,19 @@ private fun ProviderCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(sub.title, style = RvcType.headline, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val description = meta.description
+                val updatedLine = when {
+                    updating -> "Обновление…"
+                    sub.updatedAt > 0 -> "Обновлено: ${formatUpdatedAt(sub.updatedAt)}"
+                    else -> "Не обновлялась"
+                }
                 val summary = when {
                     usage != null -> buildString {
                         append(formatBytes(usage.used))
                         append(if (usage.unlimited) " из ∞" else " из ${formatBytes(usage.total)}")
                     }
-                    else -> meta.description ?: "обновлено ${formatAgo(sub.updatedAt)}"
+                    description != null -> description
+                    else -> updatedLine
                 }
                 Text(summary, style = RvcType.caption, color = if (expiring) c.warning else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // Срок выводим отдельной строкой: на узком экране он не конкурирует с трафиком,
@@ -634,9 +642,11 @@ private fun ProviderCard(
                 if (usage != null && usage.expire > 0) {
                     Text(formatExpire(usage.expire), style = RvcType.caption, color = if (expiring) c.warning else c.textSecondary, maxLines = 1)
                 }
-                val description = meta.description
                 if (usage != null && description != null) {
                     Text(description, style = RvcType.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (usage != null || description != null) {
+                    Text(updatedLine, style = RvcType.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             // До двух кнопок — справа от имени; больше — отдельной строкой, чтобы не сжимать имя и трафик.

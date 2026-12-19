@@ -1,5 +1,6 @@
 package app.rvc.core.provider
 
+import app.rvc.core.model.isAuto
 import app.rvc.core.parser.ParsedSubscription
 import app.rvc.core.parser.SubscriptionParser
 import kotlinx.serialization.Serializable
@@ -17,7 +18,16 @@ data class FetchResponse(
 )
 
 object SubscriptionDelivery {
-    data class Loaded(val subscription: ParsedSubscription, val migratedUrl: String?)
+    data class Loaded(
+        val subscription: ParsedSubscription,
+        val migratedUrl: String?,
+        val usedCompatUserAgent: Boolean = false,
+        val compatProbed: Boolean = false,
+    )
+
+    private data class ChannelSuccess(val loaded: Loaded, val directUrl: String?)
+
+    const val COMPAT_USER_AGENT = "Happ/1.0/RVC"
 
     private val endpoint = Regex("""(https?)://(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?([/?][^#\s\\]*)?""", RegexOption.IGNORE_CASE)
     private val dnsName = Regex("""[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.?""", RegexOption.IGNORE_CASE)
@@ -63,9 +73,13 @@ object SubscriptionDelivery {
         previousFallback: String?,
         fetch: (String) -> FetchResponse,
         fetchThroughTunnel: () -> FetchResponse? = { null },
+        preferCompat: Boolean = false,
+        fetchCompat: ((String) -> FetchResponse)? = null,
+        fetchCompatThroughTunnel: (() -> FetchResponse?)? = null,
     ): Result<Loaded> {
         val primary = current.substringBefore('#')
-        fun inspect(response: FetchResponse, isPrimary: Boolean): Result<Loaded>? {
+
+        fun inspect(response: FetchResponse, isPrimary: Boolean, usedFallbackUrl: String? = null): Result<Loaded>? {
             val parsed = if (response.ok) SubscriptionParser.parse(response.body.orEmpty(), sourceId, response.headers) else null
             val meta = parsed?.meta ?: ProviderMeta.parse(response.headers.mapKeys { it.key.lowercase() })
             val restriction = when {
@@ -76,37 +90,97 @@ object SubscriptionDelivery {
             if (restriction != null && (parsed == null || parsed.nodes.isEmpty())) return failure(restriction)
             if (isPrimary && response.status in listOf(404, 410)) return failure(httpMessage(response))
             if (parsed == null || (parsed.nodes.isEmpty() && parsed.notices.isEmpty())) return null
-            val keptFallback = if (isPrimary) backup(primary, meta.fallbackUrl) else previousFallback
+            val keptFallback = if (isPrimary) backup(primary, meta.fallbackUrl) else (usedFallbackUrl ?: previousFallback)
             val nextAddress = if (isPrimary && parsed.nodes.isNotEmpty()) migratedUrl(current, meta) else null
             val fallbackUrl = backup(nextAddress?.substringBefore('#') ?: primary, keptFallback)
             val raw = parsed.rawMeta - "fallback-url" + listOfNotNull(fallbackUrl?.let { "fallback-url" to it })
             return Result.success(Loaded(parsed.copy(meta = meta.copy(fallbackUrl = fallbackUrl), rawMeta = raw), nextAddress))
         }
 
-        val original = fetch(primary)
-        inspect(original, isPrimary = true)?.let { return it }
-        // A working provider can announce a backup even while serving an error page.
-        val announced = original.headers.entries.firstOrNull { it.key.equals("fallback-url", true) }?.value
-        val candidate = backup(primary, announced) ?: backup(primary, previousFallback)
-        if (candidate != null) {
-            val standby = fetch(candidate)
-            inspect(standby, isPrimary = false)?.let { result ->
-                return result.map { loaded ->
-                    val parsed = loaded.subscription
-                    loaded.copy(subscription = parsed.copy(
-                        meta = parsed.meta.copy(fallbackUrl = candidate),
-                        rawMeta = parsed.rawMeta + ("fallback-url" to candidate),
-                    ))
+        fun fetchAttempt(urlFetch: (String) -> FetchResponse, tunnelFetch: () -> FetchResponse?): Result<ChannelSuccess> {
+            val original = urlFetch(primary)
+            inspect(original, isPrimary = true)?.let { res ->
+                return res.map { ChannelSuccess(it, directUrl = primary) }
+            }
+            // A working provider can announce a backup even while serving an error page.
+            val announced = original.headers.entries.firstOrNull { it.key.equals("fallback-url", true) }?.value
+            val candidate = backup(primary, announced) ?: backup(primary, previousFallback)
+            if (candidate != null) {
+                val standby = urlFetch(candidate)
+                inspect(standby, isPrimary = false, usedFallbackUrl = candidate)?.let { res ->
+                    return res.map { ChannelSuccess(it, directUrl = candidate) }
                 }
             }
+            tunnelFetch()?.let { reply ->
+                inspect(reply, isPrimary = true)?.let { res ->
+                    return res.map { ChannelSuccess(it, directUrl = null) }
+                }
+            }
+            return failure(httpMessage(original))
         }
-        fetchThroughTunnel()?.let { reply ->
-            inspect(reply, isPrimary = true)?.let { return it }
+
+        if (preferCompat && fetchCompat != null) {
+            val compatAttempt = fetchAttempt(fetchCompat, fetchCompatThroughTunnel ?: { null })
+            val compatSuccess = compatAttempt.getOrNull()
+            if (compatSuccess != null && hasAnyExtended(compatSuccess.loaded.subscription)) {
+                return Result.success(compatSuccess.loaded.copy(usedCompatUserAgent = true))
+            }
+            val primaryAttempt = fetchAttempt(fetch, fetchThroughTunnel)
+            val primarySuccess = primaryAttempt.getOrNull()
+            if (primarySuccess != null) {
+                if (compatSuccess != null && compatImproves(primarySuccess.loaded.subscription, compatSuccess.loaded.subscription)) {
+                    return Result.success(compatSuccess.loaded.copy(usedCompatUserAgent = true, compatProbed = true))
+                }
+                return Result.success(primarySuccess.loaded.copy(usedCompatUserAgent = false, compatProbed = true))
+            }
+            if (compatSuccess != null) return Result.success(compatSuccess.loaded.copy(usedCompatUserAgent = false, compatProbed = true))
+            return compatAttempt.map { it.loaded }
         }
-        return failure(httpMessage(original))
+
+        val primaryAttempt = fetchAttempt(fetch, fetchThroughTunnel)
+        val primarySuccess = primaryAttempt.getOrElse { return Result.failure(it) }
+        val primaryLoaded = primarySuccess.loaded
+        if (fetchCompat == null || !shouldProbeCompat(primaryLoaded.subscription)) {
+            return Result.success(primaryLoaded.copy(usedCompatUserAgent = false))
+        }
+
+        val compatResponse = if (primarySuccess.directUrl != null) {
+            fetchCompat(primarySuccess.directUrl)
+        } else {
+            fetchCompatThroughTunnel?.invoke()
+        }
+        val compatLoaded = compatResponse?.let {
+            val usedFallback = primarySuccess.directUrl?.takeIf { url -> url != primary }
+            inspect(it, isPrimary = usedFallback == null, usedFallbackUrl = usedFallback)?.getOrNull()
+        }
+        return if (compatLoaded != null && compatImproves(primaryLoaded.subscription, compatLoaded.subscription)) {
+            Result.success(compatLoaded.copy(usedCompatUserAgent = true, compatProbed = true))
+        } else {
+            Result.success(primaryLoaded.copy(usedCompatUserAgent = false, compatProbed = true))
+        }
     }
 
-    private fun failure(message: String): Result<Loaded> = Result.failure(IllegalStateException(message))
+    private fun hasBalancer(sub: ParsedSubscription): Boolean = sub.nodes.any { it.isAuto }
+
+    private fun hasDescriptions(sub: ParsedSubscription): Boolean = sub.nodes.any { !it.description.isNullOrBlank() }
+
+    private fun hasAnyExtended(sub: ParsedSubscription): Boolean = hasBalancer(sub) || hasDescriptions(sub)
+
+    private fun shouldProbeCompat(sub: ParsedSubscription): Boolean =
+        sub.nodes.isNotEmpty() && (!hasBalancer(sub) || !hasDescriptions(sub))
+
+    private fun compatImproves(primary: ParsedSubscription, compat: ParsedSubscription): Boolean {
+        if (compat.nodes.isEmpty()) return false
+        val primaryAuto = hasBalancer(primary)
+        val primaryDesc = hasDescriptions(primary)
+        val compatAuto = hasBalancer(compat)
+        val compatDesc = hasDescriptions(compat)
+        if (primaryAuto && !compatAuto) return false
+        if (primaryDesc && !compatDesc) return false
+        return (compatAuto && !primaryAuto) || (compatDesc && !primaryDesc)
+    }
+
+    private fun <T> failure(message: String): Result<T> = Result.failure(IllegalStateException(message))
 
     private fun httpMessage(response: FetchResponse): String = when {
         response.status == 404 -> "Подписка не найдена (404)"

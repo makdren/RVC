@@ -13,33 +13,40 @@ object LinkParser {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     val SCHEMES = setOf(
-        "vless", "vmess", "trojan", "ss", "hysteria2", "hy2", "socks", "socks5", "wireguard", "wg", "amneziawg", "awg", "vpn",
+        "vless", "vmess", "trojan", "ss", "hysteria2", "hy2", "socks", "socks5", "wireguard", "wg", "amneziawg", "awg", "vpn", "veil",
     )
 
-    fun parse(line: String, sourceId: String = ProxyNode.MANUAL_SOURCE): ProxyNode? {
+    fun parse(line: String, sourceId: String = ProxyNode.MANUAL_SOURCE): ProxyNode? =
+        parseAll(line, sourceId).firstOrNull()
+
+    fun parseAll(line: String, sourceId: String = ProxyNode.MANUAL_SOURCE): List<ProxyNode> {
         val raw = line.trim()
-        if (raw.isEmpty() || raw.startsWith("#")) return null
+        if (raw.isEmpty() || raw.startsWith("#")) return emptyList()
         val scheme = raw.substringBefore("://", "").lowercase()
         return runCatching {
             when (scheme) {
-                "vless" -> parseUriStyle(raw, Protocol.VLESS, sourceId)
-                "trojan" -> parseUriStyle(raw, Protocol.TROJAN, sourceId)
-                "hysteria2", "hy2" -> parseUriStyle(raw, Protocol.HYSTERIA2, sourceId)
-                "vmess" -> parseVmess(raw, sourceId)
-                "ss" -> parseShadowsocks(raw, sourceId)
-                "socks", "socks5" -> parseProxy(raw, Protocol.SOCKS, sourceId)
-                "http", "https" -> if ('@' in raw.substringAfter("://").substringBefore('/')) parseProxy(raw, Protocol.HTTP, sourceId) else null
-                "wireguard", "wg" -> parseWireGuardUri(raw, sourceId)
-                "amneziawg", "awg" -> parseAwgUri(raw, sourceId)
-                // Ссылка AmneziaVPN может нести несколько контейнеров — здесь берётся основной.
-                "vpn" -> AmneziaLink.parse(raw, sourceId).firstOrNull()
-                else -> null
+                "vless" -> listOfNotNull(parseUriStyle(raw, Protocol.VLESS, sourceId))
+                "trojan" -> listOfNotNull(parseUriStyle(raw, Protocol.TROJAN, sourceId))
+                "hysteria2", "hy2" -> listOfNotNull(parseUriStyle(raw, Protocol.HYSTERIA2, sourceId))
+                "vmess" -> listOfNotNull(parseVmess(raw, sourceId))
+                "ss" -> listOfNotNull(parseShadowsocks(raw, sourceId))
+                "socks", "socks5" -> listOfNotNull(parseProxy(raw, Protocol.SOCKS, sourceId))
+                "http", "https" -> listOfNotNull(
+                    if ('@' in raw.substringAfter("://").substringBefore('/')) parseProxy(raw, Protocol.HTTP, sourceId) else null,
+                )
+                "wireguard", "wg" -> listOfNotNull(parseWireGuardUri(raw, sourceId))
+                "amneziawg", "awg" -> listOfNotNull(parseAwgUri(raw, sourceId))
+                // Ссылка AmneziaVPN может нести несколько контейнеров.
+                "vpn" -> AmneziaLink.parse(raw, sourceId)
+                // Ссылка Veil может нести одну или несколько нод (`Nodes`).
+                "veil" -> VeilLink.parse(raw, sourceId)
+                else -> emptyList()
             }
-        }.getOrNull()
+        }.getOrDefault(emptyList())
     }
 
     /** `#Имя?serverDescription=base64` — имя до первого `?`, описание в base64 (до 30 символов). */
-    private fun splitFragment(fragment: String): Pair<String, String?> {
+    internal fun splitFragment(fragment: String): Pair<String, String?> {
         val decoded = pctDecode(fragment)
         val q = decoded.indexOf('?')
         if (q < 0) return decoded.trim() to null

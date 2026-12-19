@@ -99,7 +99,7 @@ kotlin {
 dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.4")
-    implementation("io.github.aimalygin:xray-rust-mobile:0.11.0")
+    implementation("io.github.aimalygin:xray-rust-mobile:0.12.0")
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
     implementation(project(":shared"))
 

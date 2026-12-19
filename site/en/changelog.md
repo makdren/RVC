@@ -6,7 +6,23 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
-## 1.3.2 <Badge type="tip" text="latest" /> {#v1-3-2}
+## 1.3.3 <Badge type="tip" text="latest" /> {#v1-3-3}
+
+<small>December 19, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.3)</small>
+
+- **Veil protocol (`veil://`, `VWP/1`).** Added **Veil** protocol support: `veil://` link import, isolated `:veil` process with a local Xray bridge supporting full routing rules, and single/batch location latency probing. Optimized `rvcbridge` (zero-alloc UDP multiplexer via `netip.AddrPort`, buffer pool, `TCP_NODELAY`, 64 MiB Go memory limit, and OS memory return on stop) and `:veil` service lifecycle.
+- **`xray-rust` core update.** Updated the experimental Rust core to **`xray-rust 0.12.0`**.
+- **Subscriptions & UI.** Added adaptive `User-Agent` fallback (`Happ/1.0/RVC`): when a Remnawave panel has no `^RVC` rule, RVC automatically probes `Happ/1.0/RVC` and switches only if it gains a balancer ("Auto-select") or server descriptions without losing nodes. Added last subscription update date and time (`DD.MM.YYYY, HH:MM`) on the home provider card and Subscriptions screen. Removed the "Switch on failure" (auto-failover) setting.
+
+## Windows 1.2.2 <Badge type="info" text="Windows" /> {#windows-v1-2-2}
+
+<small>December 19, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1.2.2)</small>
+
+- **Veil protocol (`veil://`, `VWP/1`).** Added **Veil** protocol support: `veil://` link import, built-in `rvc-veil.exe` bridge feeding Xray with full routing in VPN and proxy modes, and location ping. Optimized `rvcbridge` (zero-alloc UDP multiplexer, buffer pool, `TCP_NODELAY`, cached Windows physical interface lookup, QUIC transport cleanup, and OS memory return) plus bounded ping concurrency with idle shutdown.
+- **Idle wake-up, sleep & reconnect stability.** Fixed delayed main window opening from the tray after long idle periods (removed `EmptyWorkingSet`, improved foreground activation, cached tray icons, resilient single-instance listener). Fixed stale VPN connections on location switch and after waking from sleep: `rvc-core.exe` and `rvc-veil.exe` are bound to a Windows Job Object (`KILL_ON_JOB_CLOSE`), orphaned core processes in the app folder are cleaned up on startup, reconnects recycle the core with a Wintun teardown pause, and `WM_POWERBROADCAST` sleep-resume automatically re-establishes the tunnel.
+- **Subscriptions & UI.** Added adaptive `Happ/1.0/RVC` User-Agent fallback for "Auto-select" and server descriptions without a separate panel rule; added last subscription update timestamp (`DD.MM.YYYY, HH:MM`); removed the "Switch on failure" setting.
+
+## 1.3.2 {#v1-3-2}
 
 <small>December 13, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.2)</small>
 

@@ -39,6 +39,11 @@ fun formatExpire(expireSec: Long, now: Long = System.currentTimeMillis()): Strin
 fun formatDate(expireSec: Long): String =
     java.text.SimpleDateFormat("d MMMM yyyy", Locale.forLanguageTag("ru")).format(java.util.Date(expireSec * 1000))
 
+fun formatUpdatedAt(at: Long): String {
+    if (at <= 0L) return "не обновлялась"
+    return java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale.forLanguageTag("ru")).format(java.util.Date(at))
+}
+
 fun formatAgo(at: Long, now: Long = System.currentTimeMillis()): String {
     if (at <= 0) return "никогда"
     val min = TimeUnit.MILLISECONDS.toMinutes(now - at)

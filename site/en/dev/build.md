@@ -13,6 +13,7 @@ Download the source archive for the target version from the [GitHub releases pag
 
 ```sh
 ./scripts/fetch-natives.sh   # builds Xray and AmneziaWG from pinned sources, verifies and trims geodatabases
+python scripts/build-veil.py # builds libveil-go.so for four ABIs
 ./scripts/build-rust.sh      # librvcnet.so for four ABIs
 ./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.2.2
 ```
@@ -64,6 +65,7 @@ In Git Bash, install JDK 21, Go 1.27, and Rust with the `x86_64-pc-windows-gnu` 
 
 ```sh
 desktop/scripts/build-natives.sh    # rvc-core.exe (Go + Xray-core), rvcnet.dll, wintun.dll, and geodatabases → desktop/resources/windows
+python desktop/scripts/build-veil.py # rvc-veil.exe → desktop/resources/windows
 ./gradlew :desktop:test :desktop:createReleaseDistributable -PrvcDesktopVersion=1.1.4
 powershell -File desktop/installer/build-cds.ps1 -AppDir desktop/build/compose/binaries/main-release/app/RVC
 powershell -File desktop/installer/build-portable.ps1 -Version 1.1.4 -OutDir dist
