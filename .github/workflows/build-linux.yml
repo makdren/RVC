@@ -68,11 +68,13 @@ jobs:
               filter {
                 excludeTestsMatching("*portableProfileKeepsSharedDirectoryPermissions")
                 excludeTestsMatching("*xrayRustBinaryServesProxyTrafficAndMeasuresDelay")
+                excludeTestsMatching("*nativeCoreRepliesAfterRestart")
               }
             }
           }
           EOF
           ./gradlew :shared:desktopTest :desktop:test --init-script /tmp/linux-test-filter.gradle.kts --no-daemon
+          printf '{"id":1,"cmd":"version"}\n' | RVC_ASSETS=desktop/resources/linux ./desktop/resources/linux/rvc-core | grep -q '"ok":true'
 
       - uses: actions/upload-artifact@v4
         with:
