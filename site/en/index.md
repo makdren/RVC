@@ -1,6 +1,6 @@
 ---
 layout: home
-description: Download RVC for Android, Android TV, or Windows. Step-by-step guides for installation, adding a provider subscription, and connecting.
+description: Download RVC for Android, Android TV, Windows, or Linux. Step-by-step guides for installation, adding a provider subscription, and connecting.
 
 hero:
   text: Connect your VPN
@@ -33,6 +33,12 @@ hero:
     <span>Extract the archive and run RVC. Works on Windows 10 & 11 x64.</span>
     <span class="platform-link">Windows guide →</span>
   </a>
+  <a class="platform-card" href="/en/guide/linux">
+    <span class="platform-label">Desktop</span>
+    <strong>Linux</strong>
+    <span>DEB package for Ubuntu/Debian or portable archive for any distro.</span>
+    <span class="platform-link">Linux guide →</span>
+  </a>
 </div>
 
 ## First connection
@@ -51,6 +57,7 @@ Permanent direct links to the latest release:
 
 - [Android & Android TV, universal APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
 - [Windows, portable ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
+- [Linux, .deb package & .tar.gz archive](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
 - [F-Droid repository (`rvc.rowny.shop/fdroid/repo`)](/en/guide/updates#f-droid) · [Obtainium](/en/guide/updates#obtainium)
 
 ### Android
@@ -70,5 +77,11 @@ Install the universal APK on Android TV 8.0 or newer. See how to [transfer a sub
 Download the Portable ZIP, extract it, and run **RVC.exe**.
 
 <WindowsDownload />
+
+### Linux {#linux}
+
+Use the **.deb** package on Ubuntu/Debian or the portable **.tar.gz** archive on any other distribution.
+
+<LinuxDownload />
 
 </div>

@@ -103,16 +103,11 @@
                 android:value="vpn" />
         </service>
 
-        <!-- AmneziaWG и Veil в своих процессах: два рантайма Go (Xray, amneziawg-go, libveil-go) в одном процессе несовместимы. -->
+        <!-- AmneziaWG в отдельном процессе: два рантайма Go (Xray и amneziawg-go) в одном процессе несовместимы. -->
         <service
             android:name=".engine.AwgService"
             android:exported="false"
             android:process=":awg" />
-
-        <service
-            android:name=".engine.VeilService"
-            android:exported="false"
-            android:process=":veil" />
 
         <service
             android:name=".vpn.QsTileService"

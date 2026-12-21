@@ -44,6 +44,28 @@ fun formatUpdatedAt(at: Long): String {
     return java.text.SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale.forLanguageTag("ru")).format(java.util.Date(at))
 }
 
+fun formatUpdatedAtDisplay(
+    at: Long,
+    compact: Boolean = false,
+    now: Long = System.currentTimeMillis(),
+): String {
+    if (at <= 0L) return "не обновлялась"
+    val ru = Locale.forLanguageTag("ru")
+    val date = java.util.Date(at)
+    if (!compact) {
+        return java.text.SimpleDateFormat("dd.MM.yyyy,\u00A0HH:mm", ru).format(date)
+    }
+    val calAt = java.util.Calendar.getInstance().apply { timeInMillis = at }
+    val calNow = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    val sameYear = calAt.get(java.util.Calendar.YEAR) == calNow.get(java.util.Calendar.YEAR)
+    val sameDay = sameYear && calAt.get(java.util.Calendar.DAY_OF_YEAR) == calNow.get(java.util.Calendar.DAY_OF_YEAR)
+    return when {
+        sameDay -> "сегодня,\u00A0" + java.text.SimpleDateFormat("HH:mm", ru).format(date)
+        sameYear -> java.text.SimpleDateFormat("dd.MM,\u00A0HH:mm", ru).format(date)
+        else -> java.text.SimpleDateFormat("dd.MM.yy,\u00A0HH:mm", ru).format(date)
+    }
+}
+
 fun formatAgo(at: Long, now: Long = System.currentTimeMillis()): String {
     if (at <= 0) return "никогда"
     val min = TimeUnit.MILLISECONDS.toMinutes(now - at)

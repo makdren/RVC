@@ -6,43 +6,66 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
-## 1.3.3 <Badge type="tip" text="latest" /> {#v1-3-3}
+## 1.3.4 <Badge type="tip" text="latest" /> {#v1-3-4}
+
+<small>December 21, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.4)</small>
+
+- **Faster and lighter Veil.** Veil is now built directly into the app instead of running as a separate background process, reducing app size, memory usage, and battery drain.
+- **Adaptive subscription update date.** The last-updated timestamp on phones and Android TV adapts cleanly to large system fonts and narrow screens without clipping or breaking cards.
+- **Network stability.** Improved reliability of network requests and reconnects in Veil.
+
+## Windows 1.2.3 <Badge type="info" text="Windows" /> {#windows-v1-2-3}
+
+<small>December 21, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1-2-3)</small>
+
+- **Faster and lighter Veil.** Veil is now built directly into the client without a separate background process, making connections and ping checks faster while using less memory.
+- **VPN core selector.** Added a setting to switch between standard `Xray-core` and lightweight `xray-rust`. If a server uses unsupported options or per-app exclusions are enabled, RVC automatically uses `Xray-core`.
+- **Adaptive date & UI.** The subscription last-updated date adapts cleanly to Windows display scaling and font sizes. Keeps the familiar interface, smooth animations, and instant tray wake-up.
+
+## Linux 1.2.3 <Badge type="info" text="Linux" /> {#linux-v1-2-3}
+
+<small>December 21, 2026 · [Linux release](https://github.com/makdren/RVC/releases/tag/linux-v1-2-3)</small>
+
+- **First Linux release (x64).** Desktop RVC client with the same interface, system tray, keyboard shortcuts, subscriptions, and built-in Veil protocol.
+- **Easy installation.** Available as a `.deb` package for Ubuntu, Debian, and Linux Mint (VPN permissions are configured automatically on install) and a portable `.tar.gz` archive with `install.sh` for any distribution. See the [Linux guide](/en/guide/linux).
+
+## 1.3.3 {#v1-3-3}
 
 <small>December 19, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.3)</small>
 
-- **Veil protocol (`veil://`, `VWP/1`).** Added **Veil** protocol support: `veil://` link import, isolated `:veil` process with a local Xray bridge supporting full routing rules, and single/batch location latency probing. Optimized `rvcbridge` (zero-alloc UDP multiplexer via `netip.AddrPort`, buffer pool, `TCP_NODELAY`, 64 MiB Go memory limit, and OS memory return on stop) and `:veil` service lifecycle.
-- **`xray-rust` core update.** Updated the experimental Rust core to **`xray-rust 0.12.0`**.
-- **Subscriptions & UI.** Added adaptive `User-Agent` fallback (`Happ/1.0/RVC`): when a Remnawave panel has no `^RVC` rule, RVC automatically probes `Happ/1.0/RVC` and switches only if it gains a balancer ("Auto-select") or server descriptions without losing nodes. Added last subscription update date and time (`DD.MM.YYYY, HH:MM`) on the home provider card and Subscriptions screen. Removed the "Switch on failure" (auto-failover) setting.
+- **Veil protocol (`veil://`).** Added `veil://` link import, connection through Veil with full routing support, and location ping checks, along with lower memory usage.
+- **`xray-rust` core update.** Updated the experimental Rust core to **`0.12.0`**.
+- **Subscriptions & UI.** When a provider hasn't configured a dedicated RVC rule, the app automatically checks for Auto-select and server descriptions without losing nodes. Added the last-updated timestamp to the provider card and Subscriptions screen, and removed the "Switch on failure" setting.
 
 ## Windows 1.2.2 <Badge type="info" text="Windows" /> {#windows-v1-2-2}
 
-<small>December 19, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1.2.2)</small>
+<small>December 19, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1-2-2)</small>
 
-- **Veil protocol (`veil://`, `VWP/1`).** Added **Veil** protocol support: `veil://` link import, built-in `rvc-veil.exe` bridge feeding Xray with full routing in VPN and proxy modes, and location ping. Optimized `rvcbridge` (zero-alloc UDP multiplexer, buffer pool, `TCP_NODELAY`, cached Windows physical interface lookup, QUIC transport cleanup, and OS memory return) plus bounded ping concurrency with idle shutdown.
-- **Idle wake-up, sleep & reconnect stability.** Fixed delayed main window opening from the tray after long idle periods (removed `EmptyWorkingSet`, improved foreground activation, cached tray icons, resilient single-instance listener). Fixed stale VPN connections on location switch and after waking from sleep: `rvc-core.exe` and `rvc-veil.exe` are bound to a Windows Job Object (`KILL_ON_JOB_CLOSE`), orphaned core processes in the app folder are cleaned up on startup, reconnects recycle the core with a Wintun teardown pause, and `WM_POWERBROADCAST` sleep-resume automatically re-establishes the tunnel.
-- **Subscriptions & UI.** Added adaptive `Happ/1.0/RVC` User-Agent fallback for "Auto-select" and server descriptions without a separate panel rule; added last subscription update timestamp (`DD.MM.YYYY, HH:MM`); removed the "Switch on failure" setting.
+- **Veil protocol (`veil://`).** Added Veil support in VPN and proxy modes, plus location ping checks.
+- **Idle, sleep & reconnect stability.** Fixed delayed tray opening after long idle periods and fixed stale connections when switching locations or waking from sleep — the VPN now reconnects automatically.
+- **Subscriptions & UI.** Added automatic fallback to get Auto-select and server descriptions without a separate panel rule, added the last-updated timestamp, and removed the "Switch on failure" setting.
 
 ## 1.3.2 {#v1-3-2}
 
 <small>December 13, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.2)</small>
 
-- **`xray-rust` compatibility.** Fixed launching `XRAY_JSON` locations (including LTE/XHTTP templates) where service outbounds (`dns`, `blackhole`, `loopback`) were accidentally chained via `proxySettings` / `dialerProxy`. Added automatic transparent fallback to `Xray-core` when a location uses an unsupported feature, and preserved exact engine startup error messages instead of replacing them with a generic subscription error.
-- **Accurate `xray-rust` latency.** Location ping now uses 2-pass HTTP `keep-alive` through a temporary local SOCKS5 probe (matching `Xray-core`), reporting true 1-RTT latency (~75–130 ms) instead of cold handshake + system CA reload (~320–500 ms).
-- **Performance & power efficiency.** Cached `rustls::ClientConfig` in `rvcnet` (avoiding reparsing ~140 Mozilla root CAs per request) and added fail-fast after the first timeout on unreachable nodes; increased `xray-rust` ping concurrency to 5 workers. Optimized `SwipePingRow` (zero idle animations per row and zero recompositions during drag) and interactive Liquid Glass (`TYPE_GRAVITY` hardware sensor, background `HandlerThread`, event-driven `DisplayListener` with zero 50 Hz main-thread Binder IPC).
+- **`xray-rust` compatibility.** Fixed launching complex configurations (including LTE/XHTTP and Auto-select). If a location uses a feature not yet supported by `xray-rust`, RVC automatically falls back to `Xray-core` and shows a clear error message.
+- **Accurate `xray-rust` ping.** Latency checks now measure real server response times (~75–130 ms) instead of inflated cold-start values.
+- **Performance & battery.** Faster subscription refreshes and location pings, plus smoother swipe and Liquid Glass animations with lower CPU usage.
 
 ## Windows 1.2.1 <Badge type="info" text="Windows" /> {#windows-v1-2-1}
 
-<small>December 13, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1.2.1)</small>
+<small>December 13, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1-2-1)</small>
 
-- **Home layout & scrolling.** Removed outer page scrolling in wide two-column layout: left and right columns fill the exact window height while **Quick Select** fills the remaining space and scrolls strictly inside itself. In single-column layout, scrolling the mouse wheel over Quick Select no longer pulls the whole page.
-- **Full responsive support.** Lowered minimum window size from `860×560` to **`420×500`** and centered content neatly on 2K/4K displays. Added 3-tier navigation (full sidebar, compact icon rail, and bottom bar below `620 dp`), and adapted the power button, metrics grid, settings rows, locations sort controls, subscription/routing forms, banners, and all dialogs.
+- **Home layout & scrolling.** Removed outer page scrolling in wide two-column layout: **Quick Select** scrolls inside its own card without pulling the whole screen.
+- **Full responsive support.** Lowered minimum window size to **`420×500`**, centered content neatly on 2K/4K displays, and adapted navigation for narrow windows.
 
 ## 1.3.1 {#v1-3-1}
 
 <small>December 13, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.1)</small>
 
-- **`xray-rust` compatibility.** Fixed `missing reality short id` startup errors on `XRAY_JSON` subscriptions (including balancers / Auto-select) where providers omit an empty `realitySettings.shortId` — now automatically normalized to `""`, including nested `xhttp`/`splithttp` `downloadSettings`. Added normalization for `publicKey`/`mldsa65Verify` (unpadded base64url), leading `/` on `spiderX`, stripping `outbounds[].sendThrough`, `reverse: null`, `tlsSettings.allowInsecure`, unpinned `disableSystemRoot`, incompatible `fakedns` + domain DNS combinations, and empty routing rules.
-- **Diagnostics.** Duplicate `xray-rust` startup errors collapse into `×N`, and startup errors are logged to `logcat` without exposing configs or keys.
+- **`xray-rust` compatibility.** Fixed startup errors across many provider subscriptions (including Auto-select balancers and Reality/XHTTP configs).
+- **Diagnostics.** Duplicate startup errors are grouped cleanly and logged without exposing keys.
 
 ## Windows 1.2.0 <Badge type="info" text="Windows" /> {#windows-v1-2-0}
 

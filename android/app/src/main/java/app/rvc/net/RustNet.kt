@@ -37,6 +37,50 @@ private data class DohRequest(val name: String, val dohUrl: String, val bootstra
 @Serializable
 private data class DohResponse(val ok: Boolean = false, val ips: List<String> = emptyList(), val error: String? = null)
 
+@Serializable
+data class VeilStartRequest(
+    val link: String,
+    val node: String = "",
+    val deviceId: String = "",
+    val deviceName: String = "",
+    val user: String = "",
+    val pass: String = "",
+    val mobileLimits: Boolean = false,
+    val windowsAdapter: String = "",
+)
+
+@Serializable
+data class VeilStartReply(
+    val ok: Boolean = false,
+    val handle: Long = -1L,
+    val port: Int = -1,
+    val transport: String? = null,
+    val remote: String? = null,
+    val error: String? = null,
+    val deviceLimit: Boolean = false,
+)
+
+@Serializable
+data class VeilStatusReply(
+    val ok: Boolean = false,
+    val running: Boolean = false,
+    val connected: Boolean = false,
+    val transport: String? = null,
+    val remote: String? = null,
+    val deviceLimit: Boolean = false,
+    val error: String? = null,
+)
+
+@Serializable
+private data class VeilDelayRequest(
+    val link: String,
+    val node: String = "",
+    val deviceId: String = "",
+    val deviceName: String = "",
+    val url: String = "",
+    val windowsAdapter: String = "",
+)
+
 /**
  * Сетевой слой на Rust (librvcnet.so): HTTP через rustls, пинг на tokio, DoH и обрезка геофайлов через mmap.
  * Все методы блокирующие — вызывать из Dispatchers.IO.
@@ -84,6 +128,40 @@ object RustNet {
     fun geoTags(src: String): Set<String> =
         if (isAvailable) runCatching { nativeGeoTags(src).split(',').filter { it.isNotEmpty() }.toSet() }.getOrDefault(emptySet()) else emptySet()
 
+    fun veilStart(request: VeilStartRequest): VeilStartReply {
+        if (!isAvailable) return VeilStartReply(error = "сетевой модуль не загружен")
+        return runCatching { json.decodeFromString<VeilStartReply>(nativeVeilStart(json.encodeToString(request))) }
+            .getOrElse { VeilStartReply(error = it.message) }
+    }
+
+    fun veilStop(handle: Long): Boolean =
+        isAvailable && runCatching { nativeVeilStop(handle) }.getOrDefault(false)
+
+    fun veilStopAll() {
+        if (isAvailable) runCatching { nativeVeilStopAll() }
+    }
+
+    fun veilStatus(handle: Long): VeilStatusReply {
+        if (!isAvailable) return VeilStatusReply(error = "сетевой модуль не загружен")
+        return runCatching { json.decodeFromString<VeilStatusReply>(nativeVeilStatus(handle)) }
+            .getOrElse { VeilStatusReply(error = it.message) }
+    }
+
+    fun veilDelay(
+        link: String,
+        node: String,
+        deviceId: String,
+        deviceName: String,
+        url: String,
+    ): Long {
+        if (!isAvailable) return -1L
+        val req = VeilDelayRequest(link = link, node = node, deviceId = deviceId, deviceName = deviceName, url = url)
+        return runCatching { nativeVeilDelay(json.encodeToString(req)) }.getOrDefault(-1L)
+    }
+
+    val veilVersion: String?
+        get() = if (isAvailable) runCatching { nativeVeilVersion() }.getOrNull() else null
+
     @JvmStatic private external fun nativeFetch(request: String): String
     @JvmStatic private external fun nativeDelay(request: String): Long
     @JvmStatic private external fun nativeTcpPing(request: String): String
@@ -92,4 +170,10 @@ object RustNet {
     @JvmStatic private external fun nativeTrimGeo(src: String, dst: String, tags: String): Long
     @JvmStatic private external fun nativeGeoTags(src: String): String
     @JvmStatic private external fun nativeVersion(): String
+    @JvmStatic private external fun nativeVeilStart(request: String): String
+    @JvmStatic private external fun nativeVeilStop(handle: Long): Boolean
+    @JvmStatic private external fun nativeVeilStopAll()
+    @JvmStatic private external fun nativeVeilStatus(handle: Long): String
+    @JvmStatic private external fun nativeVeilDelay(request: String): Long
+    @JvmStatic private external fun nativeVeilVersion(): String
 }

@@ -5,7 +5,7 @@
 <h1 align="center">RVC</h1>
 
 <p align="center">
-  Быстрый open-source VPN-клиент для <b>Android</b>, <b>Android TV</b> и <b>Windows</b> — одна кнопка, подписка провайдера и ничего лишнего.<br>
+  Быстрый open-source VPN-клиент для <b>Android</b>, <b>Android TV</b>, <b>Windows</b> и <b>Linux</b> — одна кнопка, подписка провайдера и ничего лишнего.<br>
   Поддерживает <a href="https://docs.rw">Remnawave</a>, <b>Xray-core</b>, <b>xray-rust</b> и <b>AmneziaWG</b>. Без телеметрии и Google-сервисов.
 </p>
 
@@ -20,6 +20,7 @@
   <a href="https://github.com/makdren/RVC/releases/latest"><img alt="Версия" src="https://img.shields.io/github/v/release/makdren/RVC?style=flat-square&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=5B57F0"></a>
   <img alt="Android 8.0+ / TV" src="https://img.shields.io/badge/Android-8.0%2B%20%7C%20TV-0FA968?style=flat-square&logo=android&logoColor=white">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square">
+  <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624?style=flat-square&logo=linux&logoColor=black">
   <a href="#f-droid-репозиторий"><img alt="F-Droid repo" src="https://img.shields.io/badge/F--Droid-rvc.rowny.shop-1976D2?style=flat-square&logo=f-droid&logoColor=white"></a>
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0-24292f?style=flat-square"></a>
 </p>
@@ -78,6 +79,10 @@
   <img src="docs/images/windows-home.jpg" width="540" alt="RVC для Windows — главный экран (демо-данные)">
   <img src="docs/images/windows-tray.jpg" width="190" alt="RVC для Windows — меню в трее (демо-данные)">
 </p>
+
+### Linux (x64)
+
+Для Ubuntu, Debian и Linux Mint скачайте `.deb` со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true) и установите через `sudo apt install ./rvc_*.deb` (права на VPN выдаются автоматически). Для других дистрибутивов используйте портативный архив `.tar.gz` и скрипт `./install.sh --system`. [Подробная инструкция для Linux](https://rvc.rowny.shop/guide/linux).
 
 ## Проверка подписи, исходный код и FOSS
 

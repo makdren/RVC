@@ -170,10 +170,15 @@ pub struct FetchResponse {
 fn shared_rustls_config() -> &'static rustls::ClientConfig {
     static CONFIG: OnceLock<rustls::ClientConfig> = OnceLock::new();
     CONFIG.get_or_init(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        #[allow(deprecated)]
+        let provider_raw = rustls::crypto::ring::default_provider();
+        let _ = provider_raw.clone().install_default();
+        let provider = std::sync::Arc::new(provider_raw);
         let mut store = rustls::RootCertStore::empty();
         store.add_parsable_certificates(webpki_root_certs::TLS_SERVER_ROOT_CERTS.iter().cloned());
-        let mut cfg = rustls::ClientConfig::builder()
+        let mut cfg = rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .expect("rustls default protocol versions")
             .with_root_certificates(store)
             .with_no_client_auth();
         cfg.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];

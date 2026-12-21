@@ -14,9 +14,9 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#07070B' }],
     ['meta', { name: 'yandex-verification', content: '3691c7dbe36409ee' }],
-    ['meta', { property: 'og:title', content: 'RVC — VPN client for Android, TV & Windows' }],
+    ['meta', { property: 'og:title', content: 'RVC — VPN client for Android, TV, Windows & Linux' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:description', content: 'Fast open-source VPN client for Android, Android TV, and Windows: Xray-core, xray-rust, AmneziaWG, and Remnawave subscriptions.' }],
+    ['meta', { property: 'og:description', content: 'Fast open-source VPN client for Android, Android TV, Windows, and Linux: Xray-core, xray-rust, AmneziaWG, Veil, and Remnawave subscriptions.' }],
   ],
   // Canonical URL matches sitemap.xml (no .html or index).
   transformPageData(pageData) {
@@ -32,7 +32,7 @@ export default defineConfig({
     root: {
       label: 'Русский',
       lang: 'ru-RU',
-      description: 'VPN-клиент для Android, Android TV и Windows: подписки Remnawave, Xray-core, xray-rust, AmneziaWG.',
+      description: 'VPN-клиент для Android, Android TV, Windows и Linux: подписки Remnawave, Xray-core, xray-rust, AmneziaWG, Veil.',
       themeConfig: {
         nav: [
           { text: 'Документация', link: '/guide/', activeMatch: '/guide/' },
@@ -48,6 +48,7 @@ export default defineConfig({
               items: [
                 { text: 'RVC для Android', link: '/guide/' },
                 { text: 'RVC для Windows', link: '/guide/windows' },
+                { text: 'RVC для Linux', link: '/guide/linux' },
                 { text: 'RVC для Android TV', link: '/guide/android-tv' },
               ],
             },
@@ -123,7 +124,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       link: '/en/',
-      description: 'Open-source VPN client for Android, Android TV, and Windows: Remnawave subscriptions, Xray-core, xray-rust, AmneziaWG.',
+      description: 'Open-source VPN client for Android, Android TV, Windows, and Linux: Remnawave subscriptions, Xray-core, xray-rust, AmneziaWG, Veil.',
       themeConfig: {
         nav: [
           { text: 'Docs', link: '/en/guide/', activeMatch: '/en/guide/' },
@@ -139,6 +140,7 @@ export default defineConfig({
               items: [
                 { text: 'RVC for Android', link: '/en/guide/' },
                 { text: 'RVC for Windows', link: '/en/guide/windows' },
+                { text: 'RVC for Linux', link: '/en/guide/linux' },
                 { text: 'RVC for Android TV', link: '/en/guide/android-tv' },
               ],
             },

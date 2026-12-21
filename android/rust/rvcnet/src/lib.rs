@@ -9,6 +9,7 @@ mod doh;
 mod geo;
 mod http;
 mod ping;
+pub mod veil;
 
 #[cfg(not(target_os = "android"))]
 pub mod ffi;
@@ -23,7 +24,7 @@ pub(crate) fn runtime() -> &'static tokio::runtime::Runtime {
     RT.get_or_init(|| {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .max_blocking_threads(4)
+            .max_blocking_threads(8)
             .thread_name("rvcnet")
             .enable_all()
             .build()
@@ -78,4 +79,28 @@ pub fn geo_tags(src: &str) -> String {
 
 pub fn version() -> String {
     format!("rvcnet {}", env!("CARGO_PKG_VERSION"))
+}
+
+pub fn veil_start_json(request: &str) -> String {
+    veil::start_json(request)
+}
+
+pub fn veil_stop(handle: i64) -> bool {
+    veil::stop(handle)
+}
+
+pub fn veil_stop_all() {
+    veil::stop_all()
+}
+
+pub fn veil_status_json(handle: i64) -> String {
+    veil::status_json(handle)
+}
+
+pub fn veil_delay_json(request: &str) -> i64 {
+    veil::delay_json(request)
+}
+
+pub fn veil_version() -> String {
+    veil::version()
 }

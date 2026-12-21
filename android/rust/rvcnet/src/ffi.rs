@@ -57,6 +57,36 @@ pub extern "C" fn rvcnet_version() -> *mut c_char {
     out(crate::version())
 }
 
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_start(request: *const c_char) -> *mut c_char {
+    out(crate::veil_start_json(&arg(request)))
+}
+
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_stop(handle: i64) -> i32 {
+    if crate::veil_stop(handle) { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_stop_all() {
+    crate::veil_stop_all();
+}
+
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_status(handle: i64) -> *mut c_char {
+    out(crate::veil_status_json(handle))
+}
+
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_delay(request: *const c_char) -> i64 {
+    crate::veil_delay_json(&arg(request))
+}
+
+#[no_mangle]
+pub extern "C" fn rvcnet_veil_version() -> *mut c_char {
+    out(crate::veil_version())
+}
+
 /// Освобождает строку, которую вернула любая функция `rvcnet_*`.
 #[no_mangle]
 pub extern "C" fn rvcnet_free(value: *mut c_char) {

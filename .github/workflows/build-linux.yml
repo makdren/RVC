@@ -1,0 +1,100 @@
+name: Build Linux RVC
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Release tag with RVC-windows-<version>-source.zip'
+        required: true
+        default: 'windows-v1.2.3'
+      version:
+        description: 'Desktop version (e.g. 1.2.3)'
+        required: true
+        default: '1.2.3'
+      publish_release:
+        description: 'Publish GitHub release linux-v<version>'
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libayatana-appindicator3-dev python3 unzip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Download and unpack source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/rvc-src
+          gh release download "${{ inputs.source_tag }}" --repo "$GITHUB_REPOSITORY" \
+            --pattern "RVC-windows-${{ inputs.version }}-source.zip" --dir /tmp/rvc-src
+          unzip -q "/tmp/rvc-src/RVC-windows-${{ inputs.version }}-source.zip" -d /tmp/rvc-src
+          mv "/tmp/rvc-src/RVC-windows-${{ inputs.version }}" /tmp/rvc-work
+
+      - name: Run Gradle & Rust tests
+        working-directory: /tmp/rvc-work
+        run: |
+          sed -i 's/\r$//' gradlew desktop/linux/build-linux.sh desktop/linux/install.sh
+          chmod +x gradlew desktop/linux/build-linux.sh desktop/linux/install.sh
+          ./gradlew :shared:desktopTest :desktop:test --no-daemon
+          ( cd rust/rvcnet && cargo test --locked )
+
+      - name: Build Linux portable & deb
+        working-directory: /tmp/rvc-work
+        run: |
+          RVC_VERSION="${{ inputs.version }}" ./desktop/linux/build-linux.sh amd64
+          ( cd dist && sha256sum "rvc_${{ inputs.version }}_amd64.deb" "RVC-linux-${{ inputs.version }}-amd64-portable.tar.gz" > SHA256SUMS )
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rvc-linux-amd64
+          path: |
+            /tmp/rvc-work/dist/RVC-linux-*-amd64-portable.tar.gz
+            /tmp/rvc-work/dist/rvc_*_amd64.deb
+            /tmp/rvc-work/dist/SHA256SUMS
+
+      - name: Publish Linux GitHub release
+        if: ${{ inputs.publish_release }}
+        working-directory: /tmp/rvc-work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="linux-v${{ inputs.version }}"
+          cat > /tmp/rvc-linux-notes.md <<'EOF'
+          ### Первая сборка для Linux (x64)
+          - Десктопный клиент RVC с привычным интерфейсом, системным треем, горячими клавишами и встроенным протоколом Veil.
+          - Доступен пакет `.deb` (Ubuntu, Debian, Linux Mint) и портативный архив `.tar.gz` со скриптом установки `install.sh` для любых дистрибутивов.
+          - Режим VPN без постоянного ввода пароля (`cap_net_admin`) и режим локального прокси.
+
+          Подробнее: [Руководство по установке на Linux](https://rvc.rowny.shop/guide/linux)
+          EOF
+          FILES=(
+            "dist/rvc_${{ inputs.version }}_amd64.deb"
+            "dist/RVC-linux-${{ inputs.version }}-amd64-portable.tar.gz"
+            "dist/SHA256SUMS"
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "RVC Linux ${{ inputs.version }}" --notes-file /tmp/rvc-linux-notes.md --latest=false
+          else
+            gh release create "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --target "${{ github.sha }}" --title "RVC Linux ${{ inputs.version }}" --notes-file /tmp/rvc-linux-notes.md --latest=false
+          fi

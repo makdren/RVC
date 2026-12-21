@@ -1,5 +1,6 @@
 package app.rvc.ui
 
+import app.rvc.ui.formatUpdatedAtDisplay
 import app.rvc.ui.screens.ProxyPortsDialog
 import app.rvc.data.ConnectionMode
 import app.rvc.data.CoreEngine
@@ -338,6 +339,13 @@ fun TvRoot(vm: MainViewModel) {
                                 Column(Modifier.weight(1f)) {
                                     Text(sub.title, style = RvcType.title, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     Text("Подписка · локаций: ${sub.nodeCount}", style = RvcType.body, color = c.textSecondary)
+                                    Text(
+                                        if (sub.updatedAt > 0) "Обновлено: ${formatUpdatedAtDisplay(sub.updatedAt)}" else "Не обновлялась",
+                                        style = RvcType.caption,
+                                        color = c.textTertiary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
                                 }
                                 if (!compact) actions()
                             }

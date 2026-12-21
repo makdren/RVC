@@ -1,6 +1,6 @@
 ---
 layout: home
-description: Скачайте RVC для Android, Android TV или Windows. Пошаговые инструкции по установке, добавлению подписки и подключению.
+description: Скачайте RVC для Android, Android TV, Windows или Linux. Пошаговые инструкции по установке, добавлению подписки и подключению.
 
 hero:
   text: Подключите свой VPN
@@ -31,7 +31,13 @@ hero:
     <span class="platform-label">Компьютер</span>
     <strong>Windows</strong>
     <span>Распакуйте архив и запустите RVC. Подходит для Windows 10 и 11 x64.</span>
-    <span class="platform-link">Руководство для ПК →</span>
+    <span class="platform-link">Руководство для Windows →</span>
+  </a>
+  <a class="platform-card" href="/guide/linux">
+    <span class="platform-label">Компьютер</span>
+    <strong>Linux</strong>
+    <span>Пакет .deb для Ubuntu/Debian или портативный архив для любого Linux.</span>
+    <span class="platform-link">Руководство для Linux →</span>
   </a>
 </div>
 
@@ -51,6 +57,7 @@ hero:
 
 - [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
 - [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
+- [Linux, пакет .deb и архив .tar.gz](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
 - [F-Droid репозиторий (`rvc.rowny.shop/fdroid/repo`)](/guide/updates#f-droid) · [Obtainium](/guide/updates#obtainium)
 
 ### Android
@@ -70,5 +77,11 @@ hero:
 Скачайте Portable ZIP, распакуйте его и откройте **RVC.exe**.
 
 <WindowsDownload />
+
+### Linux {#linux}
+
+Для Ubuntu/Debian используйте пакет **.deb**, для остальных систем — портативный архив **.tar.gz**.
+
+<LinuxDownload />
 
 </div>

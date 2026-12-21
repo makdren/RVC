@@ -1,6 +1,10 @@
 package app.rvc.ui.screens
 
-import app.rvc.ui.formatUpdatedAt
+import app.rvc.ui.formatUpdatedAtDisplay
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalDensity
 import app.rvc.ui.components.SelectionMark
 import app.rvc.vpn.Traffic
 import androidx.compose.runtime.State
@@ -601,6 +605,7 @@ private fun bannerFor(sub: Subscription): Banner? {
  * объявление и кнопка-баннер («Перейти в ЛК»). Раньше это были три блока, которые вместе
  * отодвигали список локаций за край экрана.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProviderCard(
     sub: Subscription, announce: String?, onOpen: (String) -> Unit, action: Banner?,
@@ -617,48 +622,93 @@ private fun ProviderCard(
     val usage = meta.usage?.takeIf { !meta.hideUsage }
     val expiring = usage != null && usage.expire > 0 && usage.expire * 1000 - System.currentTimeMillis() < 3 * 86_400_000L
     GlassPanel(Modifier.fillMaxWidth().pressable(scale = 0.985f, onClick = onClick), shape = RoundedCornerShape(24.dp), padding = 14.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ProviderLogo(meta.logoUrl, sub.title, size = 40.dp)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(sub.title, style = RvcType.headline, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val description = meta.description
-                val updatedLine = when {
-                    updating -> "Обновление…"
-                    sub.updatedAt > 0 -> "Обновлено: ${formatUpdatedAt(sub.updatedAt)}"
-                    else -> "Не обновлялась"
-                }
-                val summary = when {
-                    usage != null -> buildString {
-                        append(formatBytes(usage.used))
-                        append(if (usage.unlimited) " из ∞" else " из ${formatBytes(usage.total)}")
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val effectiveWidth = maxWidth.value / fontScale
+            val moveActionsBelow = actions.size > 2 || (actions.isNotEmpty() && (fontScale > 1.15f || effectiveWidth < 290f))
+            val compactDate = fontScale >= 1.35f || effectiveWidth < 240f
+            val updatedLine = when {
+                updating -> "Обновление…"
+                sub.updatedAt > 0 -> "Обновлено: ${formatUpdatedAtDisplay(sub.updatedAt, compact = compactDate)}"
+                else -> "Не обновлялась"
+            }
+            Column(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProviderLogo(meta.logoUrl, sub.title, size = 40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            sub.title,
+                            style = RvcType.headline,
+                            color = c.text,
+                            maxLines = if (fontScale > 1.25f) 2 else 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val description = meta.description
+                        val summary = when {
+                            usage != null -> buildString {
+                                append(formatBytes(usage.used))
+                                append(if (usage.unlimited) " из ∞" else " из ${formatBytes(usage.total)}")
+                            }
+                            description != null -> description
+                            else -> updatedLine
+                        }
+                        val summaryIsUpdated = usage == null && description == null
+                        Text(
+                            summary,
+                            style = RvcType.caption,
+                            color = if (expiring) c.warning else c.textSecondary,
+                            maxLines = if (summaryIsUpdated || fontScale > 1.25f) 2 else 1,
+                            softWrap = true,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        // Срок выводим отдельной строкой: на узком экране он не конкурирует с трафиком,
+                        // названием и кнопками карточки и всегда остаётся читаемым.
+                        if (usage != null && usage.expire > 0) {
+                            Text(
+                                formatExpire(usage.expire),
+                                style = RvcType.caption,
+                                color = if (expiring) c.warning else c.textSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (usage != null && description != null) {
+                            Text(
+                                description,
+                                style = RvcType.caption,
+                                color = c.textTertiary,
+                                maxLines = if (fontScale > 1.25f) 2 else 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
-                    description != null -> description
-                    else -> updatedLine
+                    // До двух кнопок при обычном масштабе — справа от имени; иначе — отдельной строкой ниже.
+                    if (!moveActionsBelow) actions.forEach { (icon, label, url) -> SmallAction(icon, label) { onOpen(url) } }
+                    if (announce == null) {
+                        Spacer(Modifier.width(6.dp))
+                        SubscriptionRefresh(updating, onRefresh)
+                    }
                 }
-                Text(summary, style = RvcType.caption, color = if (expiring) c.warning else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                // Срок выводим отдельной строкой: на узком экране он не конкурирует с трафиком,
-                // названием и кнопками карточки и всегда остаётся читаемым.
-                if (usage != null && usage.expire > 0) {
-                    Text(formatExpire(usage.expire), style = RvcType.caption, color = if (expiring) c.warning else c.textSecondary, maxLines = 1)
+                if (usage != null || meta.description != null) {
+                    Text(
+                        updatedLine,
+                        style = RvcType.caption,
+                        color = c.textTertiary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    )
                 }
-                if (usage != null && description != null) {
-                    Text(description, style = RvcType.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (moveActionsBelow) {
+                    FlowRow(
+                        Modifier.padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        actions.forEach { (icon, label, url) -> SmallAction(icon, label) { onOpen(url) } }
+                    }
                 }
-                if (usage != null || description != null) {
-                    Text(updatedLine, style = RvcType.caption, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            // До двух кнопок — справа от имени; больше — отдельной строкой, чтобы не сжимать имя и трафик.
-            if (actions.size <= 2) actions.forEach { (icon, label, url) -> SmallAction(icon, label) { onOpen(url) } }
-            if (announce == null) {
-                Spacer(Modifier.width(6.dp))
-                SubscriptionRefresh(updating, onRefresh)
-            }
-        }
-        if (actions.size > 2) {
-            Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                actions.forEach { (icon, label, url) -> SmallAction(icon, label) { onOpen(url) } }
             }
         }
         if (announce != null) {

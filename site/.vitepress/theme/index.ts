@@ -4,6 +4,7 @@ import type { Theme } from 'vitepress'
 import DownloadList from './DownloadList.vue'
 import HeroDownload from './HeroDownload.vue'
 import WindowsDownload from './WindowsDownload.vue'
+import LinuxDownload from './LinuxDownload.vue'
 import './custom.css'
 
 export default {
@@ -13,5 +14,6 @@ export default {
   enhanceApp({ app }) {
     app.component('DownloadList', DownloadList)
     app.component('WindowsDownload', WindowsDownload)
+    app.component('LinuxDownload', LinuxDownload)
   },
 } satisfies Theme

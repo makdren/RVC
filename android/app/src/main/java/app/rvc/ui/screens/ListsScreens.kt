@@ -1,5 +1,6 @@
 package app.rvc.ui.screens
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,12 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rvc.core.model.ProxyNode
 import app.rvc.data.Subscription
 import app.rvc.ui.MainViewModel
-import app.rvc.ui.formatUpdatedAt
+import app.rvc.ui.formatUpdatedAtDisplay
 import app.rvc.ui.components.DialogAction
 import app.rvc.ui.components.RvcDialog
 import app.rvc.ui.components.RvcTextField
@@ -189,12 +192,34 @@ private fun SubscriptionCard(vm: MainViewModel, sub: Subscription) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(sub.title, style = RvcType.headline, color = c.text)
-                Text(
-                    if (sub.updatedAt > 0) "${sub.nodeCount} серв. · обновлено ${formatUpdatedAt(sub.updatedAt)}"
-                    else "${sub.nodeCount} серв. · не обновлялась",
-                    style = RvcType.caption,
-                    color = c.textSecondary,
-                )
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val effectiveWidth = maxWidth.value / fontScale
+                    val compactDate = fontScale >= 1.35f || effectiveWidth < 210f
+                    val stackUpdated = fontScale > 1.15f || effectiveWidth < 230f
+                    if (stackUpdated) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text("${sub.nodeCount} серв.", style = RvcType.caption, color = c.textSecondary)
+                            Text(
+                                if (sub.updatedAt > 0) "Обновлено: ${formatUpdatedAtDisplay(sub.updatedAt, compact = compactDate)}"
+                                else "Не обновлялась",
+                                style = RvcType.caption,
+                                color = c.textTertiary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    } else {
+                        Text(
+                            if (sub.updatedAt > 0) "${sub.nodeCount} серв. · обновлено ${formatUpdatedAtDisplay(sub.updatedAt, compact = compactDate)}"
+                            else "${sub.nodeCount} серв. · не обновлялась",
+                            style = RvcType.caption,
+                            color = c.textSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
         meta.description?.let { Text(it, style = RvcType.body, color = c.textSecondary, modifier = Modifier.padding(top = 10.dp)) }

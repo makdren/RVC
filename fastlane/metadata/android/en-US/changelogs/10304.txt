@@ -1,0 +1,3 @@
+• Veil is now built directly into the app instead of running as a separate background process, reducing memory usage and battery drain.
+• The subscription last-updated date adapts cleanly to large system fonts and narrow screens.
+• Improved network request and reconnect stability in Veil.

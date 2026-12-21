@@ -107,6 +107,20 @@ class XrayRustConfigTest {
         assertEquals("не обновлялась", app.rvc.ui.formatUpdatedAt(0L))
         val formatted = app.rvc.ui.formatUpdatedAt(1_700_000_000_000L)
         assertTrue("unexpected format: $formatted", Regex("""\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}""").matches(formatted))
+
+        assertEquals("не обновлялась", app.rvc.ui.formatUpdatedAtDisplay(0L, compact = true))
+        val fullDisplay = app.rvc.ui.formatUpdatedAtDisplay(1_700_000_000_000L, compact = false)
+        assertTrue("unexpected full display: $fullDisplay", Regex("""\d{2}\.\d{2}\.\d{4},\u00A0\d{2}:\d{2}""").matches(fullDisplay))
+
+        val now = 1_700_000_000_000L
+        val sameDay = app.rvc.ui.formatUpdatedAtDisplay(now - 5 * 60_000L, compact = true, now = now)
+        assertTrue("unexpected same-day display: $sameDay", Regex("""сегодня,\u00A0\d{2}:\d{2}""").matches(sameDay))
+
+        val sameYear = app.rvc.ui.formatUpdatedAtDisplay(now - 10 * 86_400_000L, compact = true, now = now)
+        assertTrue("unexpected same-year display: $sameYear", Regex("""\d{2}\.\d{2},\u00A0\d{2}:\d{2}""").matches(sameYear))
+
+        val otherYear = app.rvc.ui.formatUpdatedAtDisplay(now - 400L * 86_400_000L, compact = true, now = now)
+        assertTrue("unexpected other-year display: $otherYear", Regex("""\d{2}\.\d{2}\.\d{2},\u00A0\d{2}:\d{2}""").matches(otherYear))
     }
 
     @Test
