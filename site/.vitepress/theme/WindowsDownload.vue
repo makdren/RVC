@@ -78,11 +78,11 @@ const isEn = computed(() => lang.value.startsWith('en'))
   gap: 4px;
   padding: 16px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--vp-c-bg-elv) 70%, transparent);
+  border-radius: 14px;
+  background: var(--vp-c-bg-alt);
   color: var(--vp-c-text-1);
   text-decoration: none !important;
-  transition: border-color 0.2s, transform 0.15s;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
 
 .dl-card:hover {
@@ -107,14 +107,16 @@ const isEn = computed(() => lang.value.startsWith('en'))
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 12px;
-  background: var(--vp-c-brand-1);
-  color: var(--vp-c-white);
+  font-weight: 500;
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text);
 }
 
 .dl-hint,
 .dl-size {
   font-size: 13px;
   color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .dl-sha {

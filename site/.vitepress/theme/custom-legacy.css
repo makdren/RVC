@@ -1,0 +1,218 @@
+/* Цвета приложения: акцент #7C7CFF (тёмная тема) / #5B57F0 (светлая), фон #07070B. */
+:root {
+  --vp-c-brand-1: #5b57f0;
+  --vp-c-brand-2: #6d6af4;
+  --vp-c-brand-3: #5b57f0;
+  --vp-c-brand-soft: rgba(91, 87, 240, 0.14);
+  --vp-c-bg: #f3f4f9;
+  --vp-c-bg-alt: #ebecf4;
+  --vp-c-bg-elv: #ffffff;
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #5b57f0 10%, #9b8cff 90%);
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(124, 124, 255, 0.35) 0%, rgba(124, 124, 255, 0) 65%);
+  --vp-home-hero-image-filter: blur(56px);
+  --vp-button-brand-bg: #5b57f0;
+  --vp-button-brand-hover-bg: #6d6af4;
+  --vp-button-brand-active-bg: #4f4be0;
+}
+
+.dark {
+  --vp-c-brand-1: #9b9bff;
+  --vp-c-brand-2: #8c8cff;
+  --vp-c-brand-3: #7c7cff;
+  --vp-c-brand-soft: rgba(124, 124, 255, 0.16);
+  --vp-c-bg: #07070b;
+  --vp-c-bg-alt: #0c0c14;
+  --vp-c-bg-elv: #12121c;
+  --vp-c-bg-soft: #12121c;
+  --vp-c-divider: rgba(255, 255, 255, 0.08);
+  --vp-home-hero-name-background: linear-gradient(120deg, #9b9bff 10%, #c3b8ff 90%);
+  --vp-button-brand-bg: #7c7cff;
+  --vp-button-brand-text: #0b0b14;
+  --vp-button-brand-hover-bg: #9b9bff;
+  --vp-button-brand-hover-text: #0b0b14;
+  --vp-button-brand-active-bg: #6c6cf0;
+}
+
+/* The homepage pairs real product imagery with the same palette as the docs. */
+.VPHome {
+  background: radial-gradient(ellipse at 72% 4%, var(--vp-c-brand-soft), transparent 34rem);
+  padding-bottom: 72px;
+}
+
+.VPHome .VPHero { padding-bottom: 32px; }
+.VPHome .VPHero .text { font-size: clamp(34px, 5.3vw, 64px); line-height: 1.08; letter-spacing: -0.055em; }
+.VPHome .VPHero .tagline { max-width: 31rem; font-size: clamp(16px, 2vw, 20px); line-height: 1.55; }
+.VPHome .VPHero .image-src {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 28%;
+  width: 184px;
+  height: 184px;
+  box-shadow: 0 16px 42px #10092833;
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+}
+
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0 0;
+}
+
+.platform-card, .start-steps li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+  background: var(--vp-c-bg-elv);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.vp-doc a.platform-card {
+  grid-template-rows: auto auto 1fr auto;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+.platform-card:hover { border-color: var(--vp-c-brand-1); }
+.platform-card:focus-visible, .hero-download a:focus-visible, .downloads a:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+}
+.platform-card strong { font-size: 24px; letter-spacing: -0.025em; }
+.platform-card span, .start-steps span { color: var(--vp-c-text-2); }
+.platform-card .platform-label { font-size: 13px; font-weight: 600; }
+.platform-card .platform-link { color: var(--vp-c-brand-1); font-weight: 600; margin-top: 6px; }
+
+.start-steps { counter-reset: step; padding: 0; list-style: none; }
+.start-steps li { counter-increment: step; background: transparent; }
+.start-steps li::before { content: counter(step) "."; color: var(--vp-c-brand-1); font-weight: 700; }
+.home-section > p { margin: 16px 0; line-height: 1.65; }
+.home-section > p a { color: var(--vp-c-brand-1); text-decoration: underline; text-underline-offset: 3px; }
+.vp-doc .home-section > h2:first-child { margin-top: 0; padding-top: 0; }
+.home-section > h2:not(:first-child) { margin-top: 48px; }
+.home-section > h3 { margin: 30px 0 8px; font-weight: 650; font-size: 19px; }
+.home-section [id] { scroll-margin-top: 84px; }
+
+@media (max-width: 767px) {
+  .VPHome .VPHero .image { margin: 0 0 20px; }
+  .VPHome .VPHero .image-container { width: 88px; height: 88px; }
+  .VPHome .VPHero .image-bg { display: none; }
+  .VPHome .VPHero .image-src { width: 88px; height: 88px; border-radius: 22px; }
+  .VPHome .VPHero .tagline { margin-inline: auto; }
+  .platform-grid, .start-steps { grid-template-columns: 1fr; }
+  .platform-card, .start-steps li { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-download .dl-button, .downloads .dl-card { transition: none; }
+  .hero-download .dl-button:active, .downloads .dl-card:active { transform: none; }
+}
+
+/* Галерея скриншотов на главной и в разделах. */
+.shots {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 8px 2px 16px;
+  scroll-snap-type: x mandatory;
+}
+
+.shots figure {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: start;
+  text-align: center;
+}
+
+.shots img {
+  width: 200px;
+  border-radius: 22px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.shots figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.tv-shots {
+  display: grid;
+  gap: 24px;
+  margin: 24px 0;
+}
+
+.tv-shots figure { margin: 0; }
+.tv-shots img {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--vp-c-divider);
+}
+.tv-shots figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.home-section {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 24px 0 0;
+}
+
+.home-section h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  border: 0;
+}
+
+.home-section p {
+  color: var(--vp-c-text-2);
+  max-width: 720px;
+}
+
+/* Схема устройства приложения. */
+.arch {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin: 16px 0;
+}
+
+.arch div {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--vp-c-bg-soft);
+  font-size: 14px;
+}
+
+.arch b {
+  display: block;
+  color: var(--vp-c-brand-1);
+  margin-bottom: 4px;
+}
+
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .VPNavBar .DocSearch-Button {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .VPNavBar .DocSearch-Button .DocSearch-Search-Icon { margin-right: 0; }
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder,
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys { display: none; }
+  .VPNavBarMenu .VPNavBarMenuLink { padding-inline: 8px; }
+}

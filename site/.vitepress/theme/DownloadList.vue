@@ -79,11 +79,11 @@ const apks = computed(() => release.value?.apks.filter((apk) => !props.abi || ap
   gap: 4px;
   padding: 16px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--vp-c-bg-elv) 70%, transparent);
+  border-radius: 14px;
+  background: var(--vp-c-bg-alt);
   color: var(--vp-c-text-1);
   text-decoration: none !important;
-  transition: border-color 0.2s, transform 0.15s;
+  transition: border-color 150ms ease, transform 150ms ease;
 }
 
 .dl-card:hover {
@@ -126,6 +126,7 @@ const apks = computed(() => release.value?.apks.filter((apk) => !props.abi || ap
   margin-top: 6px;
   font-size: 14px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--vp-c-brand-1);
 }
 

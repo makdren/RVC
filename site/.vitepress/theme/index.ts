@@ -5,6 +5,7 @@ import DownloadList from './DownloadList.vue'
 import HeroDownload from './HeroDownload.vue'
 import WindowsDownload from './WindowsDownload.vue'
 import LinuxDownload from './LinuxDownload.vue'
+// Для мгновенного отката на прежнее оформление замените './custom.css' на './custom-legacy.css'.
 import './custom.css'
 
 export default {

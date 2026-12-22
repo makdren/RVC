@@ -130,16 +130,16 @@ const maxBar = computed(() => Math.max(1, ...days.value.map((d) => Math.max(d.ch
 <style scoped>
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
 .tile { border: 1px solid var(--vp-c-divider); border-radius: 16px; padding: 16px; background: var(--vp-c-bg-soft); }
-.value { font-size: 32px; font-weight: 700; color: var(--vp-c-brand-1); line-height: 1.1; }
+.value { font-size: 32px; font-weight: 700; color: var(--vp-c-brand-1); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .label { margin-top: 6px; font-size: 14px; }
 .label span, .muted { color: var(--vp-c-text-2); font-size: 13px; }
 .chart { display: flex; align-items: flex-end; gap: 3px; height: 160px; padding: 8px; border: 1px solid var(--vp-c-divider); border-radius: 12px; }
 .day { flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%; min-width: 4px; }
 .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 1px; }
 .checks { background: var(--vp-c-brand-1); }
-.apk { background: #34d399; }
+.apk { background: var(--rvc-stat-apk, #38bdf8); }
 .legend { font-size: 13px; color: var(--vp-c-text-2); }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 12px; vertical-align: middle; }
 .legend i:first-child { margin-left: 0; }
-.table { overflow-x: auto; }
+.table { overflow-x: auto; font-variant-numeric: tabular-nums; }
 </style>

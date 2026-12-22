@@ -12,7 +12,10 @@ export default defineConfig({
   appearance: 'dark',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
-    ['meta', { name: 'theme-color', content: '#07070B' }],
+    ['meta', { name: 'theme-color', content: '#09090B' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap' }],
     ['meta', { name: 'yandex-verification', content: '3691c7dbe36409ee' }],
     ['meta', { property: 'og:title', content: 'RVC — VPN client for Android, TV, Windows & Linux' }],
     ['meta', { property: 'og:type', content: 'website' }],
