@@ -1,12 +1,16 @@
+---
+description: "Complete Remnawave setup for RVC: XRAY_JSON response rule, RVC card on the subscription page (Android, Android TV, Windows), device limits, and headers."
+---
+
 # Remnawave Setup
 
-To give RVC a full configuration from Remnawave, you only need a single rule in Response Rules. Everything else—provider name, announcements, routing, and app settings—is configured via subscription headers.
+To give RVC a full configuration from Remnawave and let users install the app and import their subscription in one tap, configure a Response Rule and add the RVC card to your subscription page. Provider name, announcements, routing, and app behavior are controlled via subscription headers.
 
-[Add the RVC card to the subscription page](/en/provider/remnawave-app) · [Open the subscription configurator](/en/provider/configurator)
+[Open the subscription configurator](/en/provider/configurator) · [Headers reference](/en/provider/headers)
 
-## Response Rules
+## 1. Response Rules {#response-rules}
 
-RVC always identifies itself as `RVC/<version>` (for example, `RVC/1.0.3`). Add a rule in **Subscription → Response Rules** above the default `Fallback Base64` rule (rules are evaluated top-to-bottom until the first match):
+RVC always identifies itself as `RVC/<version>` (for example, `RVC/1.3.4`). Add a rule in **Subscription → Response Rules** above the default `Fallback Base64` rule (rules are evaluated top-to-bottom until the first match):
 
 ```json
 {
@@ -24,27 +28,77 @@ RVC always identifies itself as `RVC/<version>` (for example, `RVC/1.0.3`). Add 
 }
 ```
 
-Alternatively, add `^RVC` to an existing rule's regex along with `responseModifications`. With `caseSensitive: false`, the panel compares values in lowercase, so `^RVC` matches `RVC/1.0.5`.
+Use `"responseType": "XRAY_BASE64"` (with `ignoreServeJsonAtBaseSubscription: true`) for a plain server list, or **`XRAY_JSON`** as shown above if you serve a template with routing, DNS, and balancers ("Auto-select").
 
 ::: tip Server descriptions
-Remnawave only returns host server descriptions (`serverDescription`) to "extended clients". RVC is not in the panel's built-in list, so you need to add it via `additionalExtendedClientsRegex`, as shown above. Without this, only the protocol (`VLESS`) appears below the location name.
+Remnawave only returns host server descriptions (`serverDescription`) to "extended clients". RVC is not in the panel's built-in list, so add it via `additionalExtendedClientsRegex`. Without this, only the protocol (`VLESS`) appears under the location name.
 :::
-
-With `XRAY_JSON`, the client receives your entire template: routing, DNS, and balancers. If a virtual host template includes a balancer (for example, `leastLoad` with `burstObservatory`, see [Xray JSON Advanced](https://docs.rw/learn/xray-json-advanced)), RVC displays it as "Auto-select".
 
 ::: warning Without the rule
-If no rule for `^RVC` is configured, RVC automatically probes `User-Agent: Happ/1.0/RVC` whenever a response lacks a balancer or server descriptions, and switches to it only if doing so strictly adds "Auto-select" or descriptions without losing servers. Still, adding an explicit `^RVC` rule is recommended so the panel responds in a single request.
+If no `^RVC` rule is configured, RVC automatically probes `User-Agent: Happ/1.0/RVC` whenever a response lacks a balancer or server descriptions, switching only if it adds "Auto-select" or descriptions without losing servers. Still, an explicit `^RVC` rule is recommended so the panel responds in a single request.
 :::
 
-## Device limit
+### XRAY_JSON template {#xray-json-template}
 
-Enable **Subscription → Settings → HWID Device Limit**: RVC always sends `x-hwid`, and this cannot be disabled. Without `x-hwid`, a panel with device limits enabled responds with 404. See [Subscription Request](/en/provider/subscription#how-hwid-is-calculated) for how HWID is computed.
+The template is used almost unmodified: `routing`, `dns`, balancers (`leastLoad` with `burstObservatory`, see [Xray JSON Advanced](https://docs.rw/learn/xray-json-advanced)), and `observatory` work as-is. RVC only adjusts what is needed for security:
 
-## Additional headers
+- template SOCKS/HTTP inbounds (`10808`, `10809`) are replaced with the built-in TUN — no local ports are opened;
+- `api` and `metrics` sections, plus rules referencing internal service inbounds, are removed;
+- geo tags missing from the bundled databases are fetched from Loyalsoldier, and unknown tags are dropped so the core still starts.
 
-In **Subscription → Settings → Response headers**, add the headers you need from the [reference](/en/provider/headers):
+Location names come from `remarks`, descriptions from `meta.serverDescription`, and flags from the leading emoji in `remarks`.
 
-```
+## 2. RVC Card on the Subscription Page {#subpage}
+
+Guide users through three steps—installing RVC, adding the subscription, and connecting. Field names have been verified against [Remnawave 3.4.11](https://github.com/remnawave/panel/releases/tag/3.4.11) (requires a working [Remnawave subscription page](https://docs.rw/install/subscription-page/bundled/#customization)).
+
+1. In the Remnawave panel, open **Subpage Builder** and select your page configuration (or the external squad's configuration).
+2. Open **Platforms** → select **Windows**, **Android**, or **Android TV** (add the platform if needed).
+3. Click **Add application**, enter `RVC` as **Application name**, optionally enable **Featured**, and select the [RVC SVG icon](#svg-icon).
+4. Click **Add block** to create the three blocks below with their buttons. Keep `{{SUBSCRIPTION_LINK}}` as-is—Remnawave substitutes the user's personal URL automatically.
+
+### RVC SVG icon {#svg-icon}
+
+<span role="img" aria-label="RVC logo" style="display:inline-block;width:40px;height:40px;background:currentColor;mask:url('/images/rvc-remnawave.svg') center/contain no-repeat"></span>
+
+In **SVG Library**, add an icon named `RVC` using the SVG below and select it in the app card:
+
+<<< @/public/images/rvc-remnawave.svg{xml}
+
+<a href="/images/rvc-remnawave.svg" download>Download SVG file</a>
+
+### Windows {#windows}
+
+| Block | Description | Icon & color | Button (`type` · `link`) |
+| :-- | :-- | :-- | :-- |
+| Install RVC | Download the ZIP for Windows 10 or 11 x64, extract the RVC folder, and launch RVC.exe. | `DownloadIcon`, `cyan` | **Download ZIP** (`external`, `ExternalLink`) → `https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip` |
+| Add subscription | Click "Add subscription", allow the browser to open RVC, and confirm the import. | `CloudDownload`, `cyan` | **Add subscription** (`subscriptionLink`, `Plus`) → `rvc://add/{{SUBSCRIPTION_LINK}}` |
+| Connect | Select a location and press Connect. Approve the Windows VPN prompt if shown. | `Check`, `teal` | — |
+
+*(For **Linux** users, you can link `.deb` and `.tar.gz` downloads to [linux-v… releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).)*
+
+### Android {#android}
+
+| Block | Description | Icon & color | Button (`type` · `link`) |
+| :-- | :-- | :-- | :-- |
+| Install RVC | Download the APK and open it. Allow installing from your browser if prompted. | `DownloadIcon`, `cyan` | **Download APK** (`external`, `ExternalLink`) → `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk` |
+| Add subscription | Tap "Add subscription". When RVC opens, verify the URL and confirm import. | `CloudDownload`, `cyan` | **Add subscription** (`subscriptionLink`, `Plus`) → `rvc://add/{{SUBSCRIPTION_LINK}}` |
+| Connect | Select a location, tap Connect, and approve the system VPN prompt. | `Check`, `teal` | — |
+
+### Android TV {#android-tv}
+
+| Block | Description | Icon & color | Button (`type` · `link`) |
+| :-- | :-- | :-- | :-- |
+| Install RVC | Download the APK, copy it to your TV, and open it in a file manager. | `DownloadIcon`, `cyan` | **Download APK** (`external`, `ExternalLink`) → `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk` |
+| Add subscription | Connect phone and TV to the same network. Open "From phone via QR" on the TV, scan with RVC on your phone, and send. | `CloudDownload`, `cyan` | **Transfer a subscription** (`external`, `ExternalLink`) → `https://rvc.rowny.shop/en/guide/android-tv#transfer-a-subscription-from-your-phone` |
+| Connect | Select a location with the remote, press Connect, and approve the VPN prompt. | `Check`, `teal` | — |
+
+## 3. Device Limits, Headers & Verification {#headers}
+
+- **Device limit:** enable **Subscription → Settings → HWID Device Limit** — RVC always sends `x-hwid` (see [How HWID is calculated](/en/provider/subscription#how-hwid-is-calculated)). Without `x-hwid`, panels with limits enabled respond with `404`.
+- **Additional headers:** add the headers you need in **Subscription → Settings → Response headers** (full list in the [Headers reference](/en/provider/headers)):
+
+```text
 profile-title: base64:<base64 of "My VPN\nFast servers in Europe">
 support-url: https://t.me/my_support_bot
 profile-web-page-url: https://my-vpn.example
@@ -53,16 +107,8 @@ announce: rwEncodeBase64:Announcement text
 routing: rvc://routing/onadd/<base64 profile JSON>
 ```
 
-::: tip Non-ASCII characters in headers
-HTTP headers cannot contain non-ASCII characters (such as Cyrillic or emoji) directly. The `rwEncodeBase64:` prefix tells Remnawave to encode the value automatically—the client receives `base64:…`. You can also pass a pre-encoded `base64:…` value, for example when you want a second line with a description in `profile-title`.
+::: tip Non-ASCII characters in HTTP headers
+HTTP headers cannot contain non-ASCII characters directly. Use the `rwEncodeBase64:` prefix so Remnawave encodes it automatically (`base64:…`), or pass a pre-encoded `base64:…` value.
 :::
 
-## XRAY_JSON template
-
-The template is used almost unmodified: `routing`, `dns`, balancers, and `observatory` work as-is. RVC only changes what is required for security and stability:
-
-- template SOCKS/HTTP inbounds (`10808`, `10809`) are replaced with the built-in TUN—no local ports are opened;
-- `api` and `metrics` sections, as well as rules referencing internal service inbounds, are removed;
-- geo tags missing from the bundled databases are downloaded from Loyalsoldier, and unknown tags are dropped so the core still starts.
-
-The location name is taken from `remarks`, the description from `meta.serverDescription`, and the flag from the leading emoji in `remarks`.
+**Verify:** save Subpage Builder and Response Rules, open a test user's subscription page, check the download and **Add subscription** button. If import fails, inspect the request with `User-Agent: RVC/<version>` under **Tools → SRH Inspector** in the panel.

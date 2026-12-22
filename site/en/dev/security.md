@@ -32,7 +32,7 @@ This review covers the custom HTTP/DoH client and related background tasks. It d
 | Tampering with subscriptions over plain `http` | Subscriptions, routing profiles, and geodata files are fetched from the internet over `https` only. Plain `http` would allow MITM substitution of servers and expose HWID in plaintext. Plain `http` is allowed only for loopback and LAN addresses (`127.0.0.1`, `10.*`, `192.168.*`, `*.local`) |
 
 ::: warning Proxy mode
-In [proxy mode](/en/guide/proxy), RVC intentionally opens a port: by default bound to `127.0.0.1` only and protected by a password (username `rvc`, random password from `SecureRandom`). Everything above about having no listening ports applies to VPN mode.
+In [proxy mode](/en/guide/routing#proxy), RVC intentionally opens a port: by default bound to `127.0.0.1` only and protected by a password (username `rvc`, random password from `SecureRandom`). Everything above about having no listening ports applies to VPN mode.
 
 - When LAN access is enabled, a password is required — otherwise anyone on the same Wi-Fi could use it as an open proxy.
 - The phone itself is blocked through the proxy: `127.0.0.0/8`, `::1`, `localhost`, and any domains resolving to them. LAN clients cannot reach local ports of other apps on the device.

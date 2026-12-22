@@ -4,7 +4,7 @@ description: Download RVC for Android, Android TV, Windows, or Linux. Step-by-st
 
 hero:
   text: Connect your VPN
-  tagline: Install RVC, add your provider's subscription, and pick a location. Built for Android phones, TVs, and Windows PCs.
+  tagline: Install RVC, add your provider's subscription, and pick a location. Built for phones, TVs, and desktops.
   image:
     src: /logo.svg
     alt: RVC
@@ -41,10 +41,14 @@ hero:
   </a>
 </div>
 
+## Why RVC
+
+<FeatureBento />
+
 ## First connection
 
 <ol class="start-steps">
-  <li><strong>Install RVC</strong><span>Pick the package for your device below or add our F-Droid repo.</span></li>
+  <li><strong>Install RVC</strong><span>Pick your platform and download the build below.</span></li>
   <li><strong>Add a subscription</strong><span>Get a subscription link or QR code from your VPN provider.</span></li>
   <li><strong>Connect</strong><span>Choose a location and press the connect button.</span></li>
 </ol>
@@ -53,30 +57,8 @@ If your subscription is added but connection fails, see the [FAQ](/en/guide/faq)
 
 ## Download {#download}
 
+<DownloadHub />
+
 Also available via [F-Droid repository](/en/guide/updates#f-droid), [Obtainium](/en/guide/updates#obtainium), and [permanent direct links](/en/guide/updates#direct-links).
-
-### Android
-
-Download **arm64** for most phones. If you are unsure about your CPU architecture, pick the universal APK.
-
-<DownloadList />
-
-### Android TV {#android-tv}
-
-Install the universal APK on Android TV 8.0 or newer. See how to [transfer a subscription from your phone](/en/guide/android-tv#transfer-a-subscription-from-your-phone).
-
-<DownloadList abi="universal" />
-
-### Windows {#windows}
-
-Download the Portable ZIP, extract it, and run **RVC.exe**.
-
-<WindowsDownload />
-
-### Linux {#linux}
-
-Use the **.deb** package on Ubuntu/Debian or the portable **.tar.gz** archive on any other distribution.
-
-<LinuxDownload />
 
 </div>

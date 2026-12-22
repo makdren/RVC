@@ -41,10 +41,14 @@ hero:
   </a>
 </div>
 
+## Почему RVC
+
+<FeatureBento />
+
 ## Первое подключение
 
 <ol class="start-steps">
-  <li><strong>Установите RVC</strong><span>Выберите файл для своего устройства ниже.</span></li>
+  <li><strong>Установите RVC</strong><span>Выберите платформу и скачайте файл ниже.</span></li>
   <li><strong>Добавьте подписку</strong><span>Получите ссылку или QR-код у VPN-провайдера.</span></li>
   <li><strong>Подключитесь</strong><span>Выберите локацию и нажмите кнопку подключения.</span></li>
 </ol>
@@ -53,30 +57,8 @@ hero:
 
 ## Скачать {#download}
 
+<DownloadHub />
+
 Также доступны [F-Droid репозиторий](/guide/updates#f-droid), [Obtainium](/guide/updates#obtainium) и [постоянные прямые ссылки](/guide/updates#direct-links).
-
-### Android
-
-Скачайте **arm64** для большинства телефонов. Если не знаете архитектуру, выберите универсальный APK.
-
-<DownloadList />
-
-### Android TV {#android-tv}
-
-Установите универсальный APK на телевизор с Android 8.0 или новее. В руководстве описано, как [передать подписку с телефона](/guide/android-tv#добавить-подписку-с-телефона).
-
-<DownloadList abi="universal" />
-
-### Windows {#windows}
-
-Скачайте Portable ZIP, распакуйте его и откройте **RVC.exe**.
-
-<WindowsDownload />
-
-### Linux {#linux}
-
-Для Ubuntu/Debian используйте пакет **.deb**, для остальных систем — портативный архив **.tar.gz**.
-
-<LinuxDownload />
 
 </div>

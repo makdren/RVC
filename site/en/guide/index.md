@@ -50,7 +50,7 @@ The order is saved automatically.
 RVC interface with demo locations.
 
 - **Pinned header:** the logo, whitelist badge, and action buttons stay within reach while the list scrolls underneath.
-- **Whitelist badge ("без БС" / "БС")** next to the logo — [whitelist detector indicator](/en/guide/whitelist).
+- **Whitelist badge ("без БС" / "БС")** next to the logo — [whitelist detector indicator](/en/guide/locations#whitelist).
 - **Bell** — provider messages (push notifications).
 - **Pull down** to refresh subscriptions.
 - **Tap the provider card** to open the subscriptions list: refresh, rename, copy link, or delete. Deleting the subscription currently used by the VPN disconnects the tunnel.
@@ -80,3 +80,12 @@ If RVC is minimized and the VPN notification is disabled in Android settings, th
 ## VPN Commands from Other Apps
 
 To execute `rvc://connect`, `rvc://disconnect`, and `rvc://toggle` links without opening the RVC window, enable **Settings → Connection → VPN commands without confirmation**. On the very first connection, Android may still prompt for system VPN permission. This toggle allows other apps to change VPN state, so only enable it if you use these links for automation.
+
+## Quick Access: Tile, Widget & Shortcuts {#quick-access}
+
+You can connect without opening the app:
+
+- **Quick Settings tile.** Pull down the notification shade, tap **Edit** (pencil icon), and drag **RVC** into the active area. Tapping toggles VPN, the subtitle shows the current server, and **long-pressing opens the app**.
+- **Widget.** Long-press the home screen → **Widgets** → **RVC** for one-tap connection and status.
+- **App shortcuts.** Long-press the RVC icon for **Connect** and **Disconnect** shortcuts you can pin to your home screen.
+- **Always-on VPN.** **Settings → Connection → Always-on VPN** opens Android's system VPN settings so you can enable **Always-on VPN** and **Block connections without VPN** to keep traffic inside the tunnel across reboots.

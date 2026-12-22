@@ -43,7 +43,7 @@ The speedometer icon in **Quick select** pings all locations. To ping a single s
 | Local ports | None | `127.0.0.1:10808` (SOCKS5), `127.0.0.1:10809` (HTTP) |
 | Windows system proxy | — | Optional, uses the HTTP port; previous settings are restored on disconnect |
 
-In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. After Windows wakes from sleep, the tunnel automatically reconnects. See [Proxy Mode](/en/guide/proxy) for details on proxy settings.
+In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. After Windows wakes from sleep, the tunnel automatically reconnects. See [Routing & Proxy Mode](/en/guide/routing#proxy) for details on proxy settings.
 
 If RVC is running without administrator rights, connecting in VPN mode offers to restart elevated (UAC prompt) or switch to proxy mode.
 

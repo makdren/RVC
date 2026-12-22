@@ -1,7 +1,10 @@
-# Ограничения
+---
+search: false
+aside: false
+head:
+  - - meta
+    - http-equiv: refresh
+      content: 0; url=/dev/architecture#limitations
+---
 
-- Зашифрованные ссылки `happ://crypt4/…` и `crypt5/…` не поддерживаются: ключ шифрования не опубликован. `incy://crypt1` поддерживается.
-- Формат Clash/Mihomo YAML не поддерживается. Совместимые серверы из JSON sing-box импортируются, но для маршрутизации, DNS и балансировщиков используйте `XRAY_JSON`.
-- Не реализованы заголовки `hide-settings`, `subscription-pin`, `subscriptions-collapse`, темы оформления и `providerid`-статистика.
-- AmneziaWG доступен только на Android и Android TV; маршрутизация по сайтам для этого протокола не действует.
-- Платных API и серверов RVC нет: все возможности провайдера доступны любой подписке сразу через заголовки.
+Раздел перенесён: [Устройство и ограничения](/dev/architecture#limitations).

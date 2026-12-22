@@ -1,4 +1,4 @@
-# Architecture
+# Architecture & Limitations
 
 ## Traffic path
 
@@ -10,7 +10,7 @@
   <div><b>Server</b>Over VPN per routing rules, everything else direct</div>
 </div>
 
-In VPN mode, the TUN file descriptor is passed directly into the core. A local proxy is available in the separate [proxy mode](/en/guide/proxy). For individual requests routed through the VPN, the app can start a temporary password-protected SOCKS instance.
+In VPN mode, the TUN file descriptor is passed directly into the core. A local proxy is available in the separate [proxy mode](/en/guide/routing#proxy). For individual requests routed through the VPN, the app can start a temporary password-protected SOCKS instance.
 
 ## Processes
 
@@ -71,3 +71,11 @@ When minimized to the tray, the window is destroyed completely and traffic count
 - Before connecting, only the required tags are extracted from geodatabases so the core uses less memory.
 
 When idle with the VPN connected, the app uses less than 1% of a single CPU core.
+
+## Limitations {#limitations}
+
+- Encrypted `happ://crypt4/…` and `crypt5/…` links are not supported because the encryption key is not published. `incy://crypt1` is supported.
+- Clash/Mihomo YAML format is not supported. Compatible servers from sing-box JSON are imported, while full routing, DNS, and balancers require `XRAY_JSON`.
+- The `hide-settings`, `subscription-pin`, and `subscriptions-collapse` headers, custom themes, and `providerid` analytics are not implemented.
+- AmneziaWG is available on Android and Android TV only; domain-based routing does not apply to it.
+- RVC has no paid APIs or backend servers: every provider feature is immediately available to any subscription via standard headers.

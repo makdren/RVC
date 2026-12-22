@@ -18,7 +18,7 @@ Your provider limits how many devices can use one subscription. Remove an old de
 
 ## The badge shows "БС" (whitelist), even though websites open
 
-None of the Google endpoints responded while Yandex did. Tap the badge to run the check again. See [Whitelist Detector](/en/guide/whitelist) for details.
+None of the Google endpoints responded while Yandex did. Tap the badge to run the check again. See [Whitelist Detector](/en/guide/locations#whitelist) for details.
 
 ## My banking app does not work with VPN enabled
 
@@ -38,7 +38,7 @@ In release builds, core logging is intentionally disabled because logs would rec
 
 ## Windows & Linux: VPN asks for administrator rights
 
-Creating a TUN interface requires elevated privileges. On Windows, approve the UAC prompt (or enable **Start without UAC prompt** with autostart in Settings). On Linux, install the `.deb` package or run `./install.sh --system` — `cap_net_admin` is granted automatically so no password is needed. If you prefer not to elevate, use [Proxy Mode](/en/guide/proxy).
+Creating a TUN interface requires elevated privileges. On Windows, approve the UAC prompt (or enable **Start without UAC prompt** with autostart in Settings). On Linux, install the `.deb` package or run `./install.sh --system` — `cap_net_admin` is granted automatically so no password is needed. If you prefer not to elevate, use [Proxy Mode](/en/guide/routing#proxy).
 
 ## Windows 11: tray icon is hidden
 

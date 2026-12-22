@@ -2,18 +2,26 @@ import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import DownloadList from './DownloadList.vue'
+import DownloadHub from './DownloadHub.vue'
+import FeatureBento from './FeatureBento.vue'
 import HeroDownload from './HeroDownload.vue'
 import WindowsDownload from './WindowsDownload.vue'
 import LinuxDownload from './LinuxDownload.vue'
+import ReadingProgress from './ReadingProgress.vue'
 // Для мгновенного отката на прежнее оформление замените './custom.css' на './custom-legacy.css'.
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
-  // Кнопка «Скачать» с прямой ссылкой на APK — прямо в шапке главной страницы.
-  Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-info-after': () => h(HeroDownload) }),
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'layout-top': () => h(ReadingProgress),
+      'home-hero-info-after': () => h(HeroDownload),
+    }),
   enhanceApp({ app }) {
     app.component('DownloadList', DownloadList)
+    app.component('DownloadHub', DownloadHub)
+    app.component('FeatureBento', FeatureBento)
     app.component('WindowsDownload', WindowsDownload)
     app.component('LinuxDownload', LinuxDownload)
   },

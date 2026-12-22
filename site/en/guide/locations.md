@@ -1,4 +1,4 @@
-# Locations & Ping
+# Locations, Ping & Whitelist Detector
 
 <div class="shots">
   <figure><img src="/images/locations.jpg" alt="Locations"><figcaption>Locations with ping</figcaption></figure>
@@ -34,3 +34,19 @@ Many Wi-Fi routers and carriers drop ICMP completely, causing every server to sh
 :::
 
 If another app's VPN is active, TCP and ICMP go through its tunnel and report its local latency (often 1 ms). In that case, RVC automatically measures through the core.
+
+## Whitelist Detector ("БС") {#whitelist}
+
+**БС** stands for *белые списки* ("whitelists"), a mode where an ISP or mobile carrier restricts internet access to a set of allowed sites. On Android phones, RVC displays the network probe result next to the logo.
+
+| Badge | What the probe found |
+| :-- | :-- |
+| **без БС** (no WL) | Both international probes downloaded data quickly. |
+| **БС** (WL) | The Russian control probe loaded quickly, while both international probes were noticeably slower or stalled. |
+| **нет сети** (no network) | No network connection available. |
+| **БС ?** | Probes returned inconclusive results, or Android did not grant access to the physical network while VPN was active. |
+| **БС…** | Check is in progress. |
+
+Tap the badge to re-run the check. If **БС** appears, try a location designated by your provider for whitelist networks (often labeled "LTE" or "БС").
+
+**How it works:** over the physical network outside the VPN, RVC compares parallel downloads from Yandex and Gosuslugi against files on Google and CYBERSHOKE (up to 64 KiB each, 4-second timeout). If all endpoints are slow or only one international probe stalls, the result remains inconclusive.
