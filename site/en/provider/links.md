@@ -20,4 +20,4 @@
 
 **Leading flag emoji** (`🇩🇪 Germany`) is rendered as a circular country flag to the left of the name. Without an emoji, RVC tries to infer the country from the name (`Germany`, `Netherlands`).
 
-WireGuard and Veil run through Xray-core (Veil via the local `:veil` bridge on Android and `rvc-veil.exe` on Windows), so routing rules apply to them. AmneziaWG runs on a separate engine (`amneziawg-go`) and does not support routing rules: all traffic goes through it except excluded apps.
+WireGuard and Veil run through Xray-core (Veil via the built-in Rust `rvcnet` module on Android, Windows, and Linux), so routing rules apply to them. AmneziaWG runs on a separate engine (`amneziawg-go` on Android & Android TV) and does not support site routing rules: all traffic goes through it except excluded apps.

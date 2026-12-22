@@ -1,16 +1,16 @@
 # Proxy Mode
 
-Normally, RVC runs as a VPN: all phone traffic goes through the tunnel with no local ports open. In **Proxy mode**, VPN is not started — instead, RVC opens local SOCKS5 and HTTP proxies on separate ports. Configure the matching port in whichever app you want to proxy.
+Normally, RVC runs as a VPN: device traffic goes through the tunnel with no local ports open. In **Proxy mode**, VPN is not started — instead, RVC opens local SOCKS5 and HTTP proxies (`127.0.0.1:10808` and `10809`). On Windows and Linux, this mode also works without administrator rights.
 
 ## When to Use It
 
 - **One app through the server, everything else direct.** For example, Telegram or a browser with proxy settings.
-- **Sharing with other devices.** A laptop or TV connects to your phone's hotspot and points to your phone's proxy.
-- Another VPN is already running on the phone and a second VPN cannot be started.
+- **Sharing with other devices.** A laptop or TV connects to your network and points to your proxy.
+- Another VPN is already running, or you don't want to grant admin rights for TUN on desktop.
 
 ## How to Enable
 
-Go to **Settings → Operation mode → Proxy**, then tap the large button on the home screen — no VPN permission is required.
+On Android: **Settings → Operation mode → Proxy**. On Windows and Linux: **Settings → Connection → Proxy** (you can also toggle the Windows or GNOME system proxy; RVC restores previous settings on disconnect). Then press the connect button.
 
 | Setting | What it does |
 | :-- | :-- |

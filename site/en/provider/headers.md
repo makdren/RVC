@@ -10,7 +10,7 @@ All header names are case-insensitive. Text values can be passed as `base64:…`
 | :-- | :-- |
 | `profile-title` | Subscription name. In `base64:`, the first line is the title and remaining lines are the description. Fallbacks: `subscription-name`, filename from `content-disposition` |
 | `profile-description` | Description shown under the title |
-| `profile-logo-url` (`profile-logo`, `logo-url`) | Provider logo, `https://` only. PNG/JPEG/WebP up to 1 MB and 8192×8192 (SVG also supported on Windows); without a logo, the first letter of the title is shown |
+| `profile-logo-url` (`profile-logo`, `logo-url`) | Provider logo, `https://` only. PNG/JPEG/WebP up to 1 MB and 8192×8192 (SVG also supported on Windows and Linux); without a logo, the first letter of the title is shown |
 | `subscription-userinfo` | `upload=…; download=…; total=…; expire=…`. `total=0` means unlimited. `expire` is in seconds (values above 32,000,000,000 are treated as milliseconds). Setting `0` hides the traffic block |
 | `support-url` | Support button; shows a Telegram icon for `t.me` links |
 | `support-email` | "Email" button |

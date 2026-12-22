@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useData } from 'vitepress'
 import { RELEASES_URL, formatSize, useLatestRelease } from './release'
 import { data as windows } from './windows.data'
+import { data as linux } from './linux.data'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -25,11 +26,13 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
       </svg>
       Windows
     </a>
+    <a class="dl-button alt" href="#linux">Linux</a>
     <a class="dl-button alt" href="#android-tv">Android TV</a>
     </div>
     <p class="dl-meta">
       <template v-if="main">RVC {{ release!.version }} · {{ formatSize(main.size, isEn) }} · </template>Android 8.0+ ·
-      <template v-if="windows">Windows {{ windows.version }} · 10/11 x64 ·{{ " " }}</template>
+      <template v-if="windows">Windows {{ windows.version }} · </template>
+      <template v-if="linux">Linux {{ linux.version }} · </template>
       <a href="#download">{{ isEn ? 'other options' : 'другие варианты' }}</a>
     </p>
   </div>

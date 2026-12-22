@@ -49,4 +49,14 @@ RVC проверяет новую версию в фоне при каждом �
 
 RVC для Windows проверяет обновления при запуске, возвращении из трея и раз в 12 часов в релизах `windows-vX.Y.Z`. Новая версия скачивается по кнопке «Скачать» и ставится кнопкой «Установить и перезапустить» — только если размер и SHA-256 архива совпали с опубликованными. Подробнее — в разделе [RVC для Windows](/guide/windows#updates).
 
-Что изменилось в каждой версии — на странице [Изменения](/changelog). Все версии и исходный код — в [релизах на GitHub](https://github.com/makdren/RVC/releases).
+## Linux {#linux}
+
+Обновления для Linux публикуются в релизах `linux-vX.Y.Z`. При установке из `.deb` достаточно скачать новый пакет и выполнить `sudo apt install ./rvc_<версия>_amd64.deb`; при портативной установке — распаковать новый `.tar.gz` и повторить `./install.sh --system`. Подробнее — в [RVC для Linux](/guide/linux).
+
+## Прямые ссылки {#direct-links}
+
+- **Android и Android TV (универсальный APK):** `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk`
+- **Windows (портативный ZIP):** `https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip`
+- **Linux (`.deb` и `.tar.gz`):** [релизы linux-v…](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
+
+Что изменилось в каждой версии — на странице [История изменений](/changelog). Все версии и исходный код — в [релизах на GitHub](https://github.com/makdren/RVC/releases).

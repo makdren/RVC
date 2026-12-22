@@ -13,12 +13,11 @@ Download the source archive for the target version from the [GitHub releases pag
 
 ```sh
 ./scripts/fetch-natives.sh   # builds Xray and AmneziaWG from pinned sources, verifies and trims geodatabases
-python scripts/build-veil.py # builds libveil-go.so for four ABIs
-./scripts/build-rust.sh      # librvcnet.so for four ABIs
-./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.2.2
+./scripts/build-rust.sh      # librvcnet.so (networking & Veil) for four ABIs
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.4
 ```
 
-APKs are output to `app/build/outputs/apk/release/`, producing per-architecture builds and a universal APK. On Windows, use `.\gradlew.bat` instead of `./gradlew`. In PowerShell, quote version arguments in full, e.g. `"-PrvcVersion=1.2.2"`.
+APKs are output to `app/build/outputs/apk/release/`, producing per-architecture builds and a universal APK. On Windows, use `.\gradlew.bat` instead of `./gradlew`. In PowerShell, quote version arguments in full, e.g. `"-PrvcVersion=1.3.4"`.
 
 ## Signing
 
@@ -64,33 +63,42 @@ RVC reads `update.json` from the latest Android release on app launch and manual
 In Git Bash, install JDK 21, Go 1.27, and Rust with the `x86_64-pc-windows-gnu` (MinGW-w64) target. The `desktop/` module is Compose Multiplatform built on top of the common `shared` module.
 
 ```sh
-desktop/scripts/build-natives.sh    # rvc-core.exe (Go + Xray-core), rvcnet.dll, wintun.dll, and geodatabases → desktop/resources/windows
-python desktop/scripts/build-veil.py # rvc-veil.exe → desktop/resources/windows
-./gradlew :desktop:test :desktop:createReleaseDistributable -PrvcDesktopVersion=1.1.4
-powershell -File desktop/installer/build-cds.ps1 -AppDir desktop/build/compose/binaries/main-release/app/RVC
-powershell -File desktop/installer/build-portable.ps1 -Version 1.1.4 -OutDir dist
+desktop/scripts/build-natives.sh         # rvc-core.exe (Go + Xray-core), rvcnet.dll (networking & Veil), wintun.dll, and geodatabases
+python desktop/scripts/build-xray-rust.py # optional: rvc-xray-rust.exe
+./gradlew :desktop:test :desktop:createReleaseDistributable "-PrvcDesktopVersion=1.2.3"
 ```
 
-`build-cds.ps1` adds a Class Data Sharing archive for faster startup; `build-portable.ps1` writes `portable.txt` and packages the directory into `dist/RVC-windows-<version>-portable.zip`. The script verifies that `RVC.cfg` has no BOM, as a BOM causes the launcher to fail with "Failed to launch JVM".
+For distribution, `desktop/build/compose/binaries/main-release/app/RVC` is packaged into `RVC-windows.zip` with `portable.txt` and verified by checksum.
 
 Publish as a separate `windows-vX.Y.Z` release marked **not** as latest, so `releases/latest` continues pointing to Android and its `update.json`:
 
 ```sh
-python scripts/make-windows-update.py 1.1.4 dist makdren/RVC notes-windows.txt   # update-windows.json
-gh release create windows-v1.1.4 -R makdren/RVC --latest=false dist/RVC-windows-1.1.4-portable.zip dist/RVC-windows-1.1.4-source.zip dist/update-windows.json
+python scripts/make-windows-update.py 1.2.3 dist makdren/RVC notes-windows.txt   # update-windows.json
+gh release create windows-v1.2.3 -R makdren/RVC --latest=false dist/RVC-windows.zip dist/RVC-windows-1.2.3-source.zip dist/update-windows.json
 ```
 
 RVC for Windows finds the newest `windows-v…` release via the GitHub API and reads `update-windows.json` from it:
 
 ```json
 {
-  "version": "1.1.4",
+  "version": "1.2.3",
   "notes": ["What changed"],
-  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.1.4/RVC-windows-1.1.4-portable.zip", "sha256": "…", "size": 76782151}
+  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.2.3/RVC-windows.zip", "sha256": "…", "size": 89761181}
 }
 ```
 
 Archives are accepted only from `github.com/makdren/RVC/releases/download/windows-v…` and only when both size and SHA-256 match. RVC extracts the archive, replaces files in its directory (preserving `data` and `portable.txt`), and restarts; the version number must strictly increase.
+
+## Linux {#linux}
+
+On Ubuntu / Debian (with `build-essential`, `pkg-config`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `python3`, JDK 21, Go 1.24+, and Rust), build from the root of the extracted source archive:
+
+```sh
+chmod +x desktop/linux/build-linux.sh
+RVC_VERSION=1.2.3 ./desktop/linux/build-linux.sh amd64
+```
+
+This outputs `rvc_1.2.3_amd64.deb` and `RVC-linux-1.2.3-amd64-portable.tar.gz` into `dist/`. Automated CI builds and `linux-vX.Y.Z` releases are handled by `.github/workflows/build-linux.yml`.
 
 ## This site
 

@@ -6,18 +6,18 @@ On every subscription request, RVC sends device headers that Remnawave uses to c
 
 | Header | Example | Description |
 | :-- | :-- | :-- |
-| `User-Agent` | `RVC/1.3.3` | `RVC/<version>` by default (when balancer or server descriptions are missing, RVC can automatically probe `Happ/1.0/RVC`) |
+| `User-Agent` | `RVC/1.3.4` | `RVC/<version>` by default (when balancer or server descriptions are missing, RVC can automatically probe `Happ/1.0/RVC`) |
 | `x-hwid` | `0CC407AE-A887-812A-E308-DC1876745368` | Device identifier |
 | `X-Device-ID` | same value | Duplicate of `x-hwid` for servers expecting this header |
-| `x-device-os` | `Android` | Operating system |
-| `x-ver-os` | `15` | Android version |
+| `x-device-os` | `Android` | `Android`, `Windows`, or `Linux` |
+| `x-ver-os` | `15` | OS version |
 | `x-device-model` | `Google Pixel 7` | Manufacturer and model |
-| `x-app-version` | `1.0.3` | RVC version |
+| `x-app-version` | `1.3.4` | RVC version |
 | `Accept-Language` | `en-US` | Device language |
 
 ### How HWID is calculated
 
-`SHA-256("rvc_hwid_" + SHA-256(ANDROID_ID|manufacturer|model|brand|device|product|board|hardware))`, formatted as an uppercase UUID. It remains stable across app reinstalls, while differing between apps on the same phone—which is how `ANDROID_ID` works on Android 8+.
+On Android: `SHA-256("rvc_hwid_" + SHA-256(ANDROID_ID|manufacturer|model|brand|device|product|board|hardware))`, formatted as an uppercase UUID (stable across reinstalls, scoped per app on Android 8+). On Windows and Linux: double `SHA-256` of the OS machine ID (`MachineGuid` / `/etc/machine-id`) and hardware model with an app salt.
 
 HWID and other device headers are sent **only to the original subscription host**: if redirected to a different domain, they are stripped. Redirects from `https` to `http` are blocked.
 

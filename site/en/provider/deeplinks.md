@@ -1,6 +1,6 @@
 # Deep Links
 
-Registered schemes include `rvc://`, `happ://`, `incy://`, `v2raytun://`, `sub://`, and direct protocol links (`vless://`, `vmess://`, `trojan://`, `ss://`, `hysteria2://`, `hy2://`, `socks://`, `wireguard://`, `awg://`, `amneziawg://`). You can also share text directly to RVC from any app via the system Share sheet.
+Registered schemes include `rvc://`, `happ://`, `incy://`, `v2raytun://`, `sub://`, and direct protocol links (`vless://`, `vmess://`, `trojan://`, `ss://`, `hysteria2://`, `hy2://`, `socks://`, `wireguard://`, `awg://`, `amneziawg://`, `veil://`). You can also share text directly to RVC from any app via the system Share sheet.
 
 | Link | Action | Confirmation |
 | :-- | :-- | :-- |

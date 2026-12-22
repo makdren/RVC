@@ -30,9 +30,7 @@ Tap the large button at the top of the screen. On first connection, Android will
 
 Below the status, you always see which server the button will connect to: flag, name, and ping. Tap that row to scroll the list to the selected location.
 
-All locations from all subscriptions are listed directly on the home screen, with the active one marked by a checkmark. Tap another location — if VPN is connected, it switches immediately. The magnifying glass button opens location search.
-
-**Ping.** Tap **Ping** next to the "Locations" heading. An indicator shows while testing is in progress. Pull down on the screen to refresh all subscriptions and ping together. Results older than 30 minutes are shown in gray.
+All locations are listed directly on the home screen, with the active one marked by a checkmark. Tap another location — if VPN is connected, it switches immediately. The magnifying glass button opens search, and **Ping** next to the heading tests all servers (swipe right on a row to ping a single server — see [Locations & Ping](/en/guide/locations)).
 
 ::: tip Another VPN
 Android only allows one active VPN at a time. If another app's VPN is running, RVC warns you on the home screen: connecting RVC will disconnect that VPN.
@@ -42,14 +40,14 @@ Android only allows one active VPN at a time. If another app's VPN is running, R
 
 You can reorder sections in **Settings → Home screen blocks**:
 hold the `≡` handle and drag a block, or use the up and down buttons.
-The order is saved automatically. For TVs, see the [Android TV guide](/en/guide/android-tv).
+The order is saved automatically.
 
 <div class="shots">
   <figure><img src="/images/android-home-dark-1.2.4.webp" alt="RVC home screen in dark theme showing connection stats" width="720" height="1680" loading="lazy"><figcaption>Dark theme</figcaption></figure>
   <figure><img src="/images/android-home-light-1.2.4.webp" alt="RVC home screen in light theme with a selected location" width="640" height="1440" loading="lazy"><figcaption>Light theme</figcaption></figure>
 </div>
 
-RVC 1.2.4 interface on an emulator with test locations.
+RVC interface with demo locations.
 
 - **Pinned header:** the logo, whitelist badge, and action buttons stay within reach while the list scrolls underneath.
 - **Whitelist badge ("без БС" / "БС")** next to the logo — [whitelist detector indicator](/en/guide/whitelist).

@@ -57,6 +57,15 @@ The QR code encodes a public key and a random session ID. Phone and TV establish
 | Malicious update substitution | Updates are downloaded only from `windows-v…` releases of this repository, and both file size and SHA-256 are verified |
 | Device ID reveals the computer | HWID is a double SHA-256 of MachineGuid and BIOS model with an app salt; the computer name is never sent |
 
+## Linux {#linux}
+
+| Threat | Mitigation |
+| :-- | :-- |
+| Running the full GUI as root | `.deb` and `install.sh --system` grant `cap_net_admin,cap_net_raw+ep` only to `rvc-core` so the UI and `librvcnet.so` run unprivileged; falls back to `pkexec` (Polkit) if unset |
+| Tunnel outlives the app | `rvc-core` exits and cleans up the interface as soon as its `stdin` closes |
+| Reading stored subscriptions and keys | `state.bin` is encrypted with AES-256-GCM using a key bound to the current machine and user |
+| Device ID reveals the computer | HWID is a double SHA-256 of `/etc/machine-id` and PC model with an app salt |
+
 ## What cannot be hidden client-side
 
 - Apps routed **through** the VPN see a network with `TRANSPORT_VPN` — this is how Android works.

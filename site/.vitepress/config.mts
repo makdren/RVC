@@ -44,25 +44,59 @@ export default defineConfig({
         sidebar: {
           '/guide/': [
             {
-              text: 'Установка и подключение',
+              text: 'Устройства',
               items: [
-                { text: 'RVC для Android', link: '/guide/' },
-                { text: 'RVC для Windows', link: '/guide/windows' },
-                { text: 'RVC для Linux', link: '/guide/linux' },
-                { text: 'RVC для Android TV', link: '/guide/android-tv' },
+                { text: 'Android', link: '/guide/' },
+                { text: 'Android TV', link: '/guide/android-tv' },
+                { text: 'Windows', link: '/guide/windows' },
+                { text: 'Linux', link: '/guide/linux' },
               ],
             },
             {
-              text: 'Настройка и помощь',
+              text: 'Возможности и настройка',
               items: [
                 { text: 'Локации и пинг', link: '/guide/locations' },
                 { text: 'Маршрутизация и приложения', link: '/guide/routing' },
-                { text: 'Белые списки', link: '/guide/whitelist' },
                 { text: 'Режим прокси', link: '/guide/proxy' },
-                { text: 'Плитка, виджет, ярлыки', link: '/guide/quick-access' },
-                { text: 'Обновление приложения', link: '/guide/updates' },
-                { text: 'Изменения', link: '/changelog' },
+                { text: 'Белые списки (БС)', link: '/guide/whitelist' },
+                { text: 'Быстрый доступ (Android)', link: '/guide/quick-access' },
+                { text: 'Обновления и магазины', link: '/guide/updates' },
+              ],
+            },
+            {
+              text: 'Справка',
+              items: [
                 { text: 'Частые вопросы', link: '/guide/faq' },
+                { text: 'История изменений', link: '/changelog' },
+              ],
+            },
+          ],
+          '/changelog': [
+            {
+              text: 'Устройства',
+              items: [
+                { text: 'Android', link: '/guide/' },
+                { text: 'Android TV', link: '/guide/android-tv' },
+                { text: 'Windows', link: '/guide/windows' },
+                { text: 'Linux', link: '/guide/linux' },
+              ],
+            },
+            {
+              text: 'Возможности и настройка',
+              items: [
+                { text: 'Локации и пинг', link: '/guide/locations' },
+                { text: 'Маршрутизация и приложения', link: '/guide/routing' },
+                { text: 'Режим прокси', link: '/guide/proxy' },
+                { text: 'Белые списки (БС)', link: '/guide/whitelist' },
+                { text: 'Быстрый доступ (Android)', link: '/guide/quick-access' },
+                { text: 'Обновления и магазины', link: '/guide/updates' },
+              ],
+            },
+            {
+              text: 'Справка',
+              items: [
+                { text: 'Частые вопросы', link: '/guide/faq' },
+                { text: 'История изменений', link: '/changelog' },
               ],
             },
           ],
@@ -136,25 +170,59 @@ export default defineConfig({
         sidebar: {
           '/en/guide/': [
             {
-              text: 'Install & Connect',
+              text: 'Devices',
               items: [
-                { text: 'RVC for Android', link: '/en/guide/' },
-                { text: 'RVC for Windows', link: '/en/guide/windows' },
-                { text: 'RVC for Linux', link: '/en/guide/linux' },
-                { text: 'RVC for Android TV', link: '/en/guide/android-tv' },
+                { text: 'Android', link: '/en/guide/' },
+                { text: 'Android TV', link: '/en/guide/android-tv' },
+                { text: 'Windows', link: '/en/guide/windows' },
+                { text: 'Linux', link: '/en/guide/linux' },
               ],
             },
             {
-              text: 'Settings & Help',
+              text: 'Features & Settings',
               items: [
                 { text: 'Locations & Ping', link: '/en/guide/locations' },
                 { text: 'Routing & Per-App VPN', link: '/en/guide/routing' },
-                { text: 'Whitelist Detector', link: '/en/guide/whitelist' },
                 { text: 'Proxy Mode', link: '/en/guide/proxy' },
-                { text: 'Tile, Widget & Shortcuts', link: '/en/guide/quick-access' },
-                { text: 'App Updates & F-Droid', link: '/en/guide/updates' },
-                { text: 'Changelog', link: '/en/changelog' },
+                { text: 'Whitelist Detector', link: '/en/guide/whitelist' },
+                { text: 'Quick Access (Android)', link: '/en/guide/quick-access' },
+                { text: 'Updates & App Stores', link: '/en/guide/updates' },
+              ],
+            },
+            {
+              text: 'Help',
+              items: [
                 { text: 'FAQ', link: '/en/guide/faq' },
+                { text: 'Changelog', link: '/en/changelog' },
+              ],
+            },
+          ],
+          '/en/changelog': [
+            {
+              text: 'Devices',
+              items: [
+                { text: 'Android', link: '/en/guide/' },
+                { text: 'Android TV', link: '/en/guide/android-tv' },
+                { text: 'Windows', link: '/en/guide/windows' },
+                { text: 'Linux', link: '/en/guide/linux' },
+              ],
+            },
+            {
+              text: 'Features & Settings',
+              items: [
+                { text: 'Locations & Ping', link: '/en/guide/locations' },
+                { text: 'Routing & Per-App VPN', link: '/en/guide/routing' },
+                { text: 'Proxy Mode', link: '/en/guide/proxy' },
+                { text: 'Whitelist Detector', link: '/en/guide/whitelist' },
+                { text: 'Quick Access (Android)', link: '/en/guide/quick-access' },
+                { text: 'Updates & App Stores', link: '/en/guide/updates' },
+              ],
+            },
+            {
+              text: 'Help',
+              items: [
+                { text: 'FAQ', link: '/en/guide/faq' },
+                { text: 'Changelog', link: '/en/changelog' },
               ],
             },
           ],

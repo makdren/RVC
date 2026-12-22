@@ -88,25 +88,10 @@ https://rvc.rowny.shop/guide/android-tv#добавить-подписку-с-т�
 
 ## Configure the response for RVC
 
-Adding the card only updates the user-facing page. The subscription format served to RVC is configured separately. In **Subscription → Response Rules**, add the object below to the `rules` array of your active config. Place it above your fallback or block rules, leaving the `BROWSER` rule intact.
+Adding the card only updates the user-facing page; the subscription format served to RVC is configured separately in **Subscription → Response Rules** (see the ready-made rule in [Remnawave Setup](/en/provider/#response-rules)):
 
-```json
-{
-  "name": "RVC",
-  "description": "Server links for RVC on Android, Android TV, and Windows",
-  "enabled": true,
-  "operator": "AND",
-  "conditions": [
-    { "headerName": "user-agent", "operator": "REGEX", "value": "^RVC/", "caseSensitive": false }
-  ],
-  "responseType": "XRAY_BASE64",
-  "responseModifications": {
-    "ignoreServeJsonAtBaseSubscription": true
-  }
-}
-```
-
-Use `XRAY_BASE64` for a plain server list. If you serve a full Xray template with custom routing and balancers, use the [XRAY_JSON option](/en/provider/#response-rules) instead. Pick one format for RVC, since Remnawave applies the first matching rule. See the [Response Rules reference](https://docs.rw/learn-en/routing-rules/).
+- For full Xray templates with routing, DNS, and balancers ("Auto-select"), use `XRAY_JSON` with `additionalExtendedClientsRegex: ["^RVC/"]`.
+- For a plain server list, `XRAY_BASE64` is enough. For Linux desktop users, you can also link to [linux-v… releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 
 ## Save changes and verify
 

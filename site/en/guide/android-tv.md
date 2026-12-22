@@ -1,11 +1,11 @@
 # RVC for Android TV
 
-Starting with **1.1.1**, a single RVC APK works on phones, Android TV, and Google TV.
+A single universal RVC APK works on phones, Android TV, and Google TV.
 On a TV, the app automatically displays a remote-friendly interface:
 large buttons, clear focus highlights, and a location list. Android 8.0 or newer is required.
 
 <div class="tv-shots">
-  <figure><img src="/images/android-tv-home-1.2.4.webp" alt="RVC for Android TV home screen with focus frame on the settings button" width="1440" height="810" loading="lazy"><figcaption>RVC 1.2.4 interface with test locations</figcaption></figure>
+  <figure><img src="/images/android-tv-home-1.2.4.webp" alt="RVC for Android TV home screen with focus frame on the settings button" width="1440" height="810" loading="lazy"><figcaption>Android TV interface with demo locations</figcaption></figure>
 </div>
 
 ## Installation
@@ -18,7 +18,7 @@ large buttons, clear focus highlights, and a location list. Android 8.0 or newer
 
 ## Transfer a Subscription from Your Phone
 
-Your Android phone must also have **RVC 1.1.1 or newer** installed.
+Your Android phone must also have **RVC** installed.
 The phone and TV must be connected to the same local network over Wi-Fi or Ethernet.
 
 1. On the TV, select **From phone via QR**.
@@ -43,8 +43,6 @@ Transfer requires a local IPv4 address; no camera is needed on the TV itself.
 ## Other Ways to Add
 
 In **Add subscription**, you can enter the link with your remote's on-screen keyboard or the Google TV app keyboard on your phone. **QR from image** reads a QR code from a chosen file — for example, from a USB drive if a file manager is installed on the TV.
-
-On a phone, scanning a subscription QR code fills the input field first. The actual import starts after you tap **Add**.
 
 ## Remote Control
 
@@ -72,8 +70,4 @@ To turn on the garland and snow on the home screen, open **Settings → Appearan
 
 ## Block Order
 
-Select **Block order** and move "Connection", "Subscription", and "Locations" using the up and down buttons. The new order is saved automatically.
-
-On phones, the same editor is in **Settings → Home screen blocks**:
-you can use the buttons or hold the `≡` handle to drag a block.
-**Reset to default** restores the original order.
+Select **Block order** and move "Connection", "Subscription", and "Locations" using the up and down buttons. The new order is saved automatically, and **Reset to default** restores the original order.

@@ -20,10 +20,6 @@ Create a Desktop or Start Menu shortcut manually: right-click `RVC.exe` → **Sh
 In VPN mode, the core runs with administrator privileges. It is best to keep RVC in a folder that regular programs cannot write to — such as `C:\RVC` — rather than in Downloads or on the Desktop.
 :::
 
-::: warning If you have version 1.0.0 from the installer
-When uninstalling, the 1.0.0 installer removes its entire directory, including unrelated files if RVC was installed into a shared folder. Before uninstalling 1.0.0, move everything except RVC out of that folder. Newer versions do not have this issue: the portable build is only removed when you delete its folder yourself.
-:::
-
 ## Subscription and Connection {#connect}
 
 Copy a subscription link and press **Ctrl+V** inside the RVC window — or paste it on the **Subscriptions** page. `happ://`, `incy://`, and `rvc://` links opened from a browser also launch RVC.
@@ -47,9 +43,11 @@ The speedometer icon in **Quick select** pings all locations. To ping a single s
 | Local ports | None | `127.0.0.1:10808` (SOCKS5), `127.0.0.1:10809` (HTTP) |
 | Windows system proxy | — | Optional, uses the HTTP port; previous settings are restored on disconnect |
 
-In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. Provider network exclusions (`exclude-routes`) are respected. After Windows wakes from sleep, the tunnel automatically reconnects.
+In VPN mode, RVC creates the "RVC" network adapter (`wintun`), manages routes into it, and enables Windows Filtering Platform (WFP) rules: DNS goes only through the tunnel, and unrouted IPv6 traffic is blocked. After Windows wakes from sleep, the tunnel automatically reconnects. See [Proxy Mode](/en/guide/proxy) for details on proxy settings.
 
 If RVC is running without administrator rights, connecting in VPN mode offers to restart elevated (UAC prompt) or switch to proxy mode.
+
+Under **Settings → Connection → VPN core**, you can switch from standard `Xray-core` to lightweight `xray-rust`. If a server uses unsupported options or per-app process rules are enabled, RVC automatically uses `Xray-core`.
 
 ## VPN Commands from Other Apps {#vpn-links}
 
@@ -94,7 +92,7 @@ Windows 11 hides new tray icons behind the `^` overflow arrow by default. To kee
 | Esc | Hide window to tray |
 | Ctrl+Q | Quit RVC |
 
-The global **Ctrl+Alt+V** shortcut can be disabled in Settings if another app uses it. To ping a single location, click the ping icon on the right side of its row in **Locations** or **Quick select**.
+The global **Ctrl+Alt+V** shortcut can be disabled in Settings if another app uses it.
 
 ## Start with Windows {#autostart}
 
@@ -112,13 +110,9 @@ In **Appearance**, choose a theme and accent color. The accent menu displays col
 
 ## Updates {#updates}
 
-RVC checks for updates in the background on launch, when restored from the tray, and once every 12 hours. When an update is available, a compact banner appears at the top of the window. Click it to open the update dialog showing version chips, categorized release notes, download progress, and checksum verification status. **Download** fetches the new archive and verifies its size and SHA-256 against the published release. **Install and restart** replaces the files in the app folder: VPN disconnects for a few seconds, then RVC starts again. Your profile and existing `LICENSE` file are preserved.
+RVC checks for updates on launch, when restored from the tray, and every 12 hours (see [Updates & App Stores](/en/guide/updates#windows) for checksum details). Click the top banner to download and install the update while keeping your profile. Manual checks and the auto-check toggle are in **Settings → Updates**.
 
-To check manually or disable automatic checks, go to **Settings → Updates**.
-
-Starting with 1.1.4, if file replacement or restart fails, the updater attempts to restore the previous copy. The error reason is written to `updates/install-error.txt` inside the active profile folder.
-
-If an older copy fails to self-update, quit RVC with **Ctrl+Q** and extract the new ZIP into a separate folder. To reuse your existing profile, copy the contents of your current profile folder into `data` next to the new `RVC.exe`.
+If installation fails, the reason is saved to `updates/install-error.txt` inside your profile folder and RVC restores the previous copy. For manual updates, quit RVC (`Ctrl+Q`), extract the new ZIP, and copy your `data` folder if needed.
 
 ## Where Data Is Stored {#data}
 
@@ -132,9 +126,9 @@ The device identifier used for provider device limits (HWID) is a hash of your W
 
 ## Uninstalling {#uninstall}
 
-Disable **Start without UAC prompt** and **Start with Windows** in RVC settings if you enabled them — this removes the Task Scheduler entry and startup registration. Then quit RVC (**Ctrl+Q** or **Quit** in the tray) and delete its folder. To remove subscriptions and settings too, delete that copy's profile folder.
+Disable **Start without UAC prompt** and **Start with Windows** in RVC settings if you enabled them — this removes the Task Scheduler entry and startup registration. Then quit RVC (`Ctrl+Q` or **Quit** in the tray) and delete its folder (and profile folder if you want to remove subscriptions).
 
-Uninstall installer version 1.0.0 via **Settings → Apps**, but read the [warning above](#install) first.
+*(If you still have the legacy 1.0.0 installer build, move any unrelated files out of its folder before uninstalling via **Settings → Apps**.)*
 
 ## Not Supported Yet {#limits}
 

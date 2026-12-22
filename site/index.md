@@ -53,12 +53,7 @@ hero:
 
 ## Скачать {#download}
 
-Постоянные ссылки для прямого скачивания последней версии
-
-- [Android и Android TV, универсальный APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
-- [Windows, портативный ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
-- [Linux, пакет .deb и архив .tar.gz](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
-- [F-Droid репозиторий (`rvc.rowny.shop/fdroid/repo`)](/guide/updates#f-droid) · [Obtainium](/guide/updates#obtainium)
+Также доступны [F-Droid репозиторий](/guide/updates#f-droid), [Obtainium](/guide/updates#obtainium) и [постоянные прямые ссылки](/guide/updates#direct-links).
 
 ### Android
 

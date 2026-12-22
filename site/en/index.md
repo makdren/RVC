@@ -53,12 +53,7 @@ If your subscription is added but connection fails, see the [FAQ](/en/guide/faq)
 
 ## Download {#download}
 
-Permanent direct links to the latest release:
-
-- [Android & Android TV, universal APK](https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk)
-- [Windows, portable ZIP](https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip)
-- [Linux, .deb package & .tar.gz archive](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
-- [F-Droid repository (`rvc.rowny.shop/fdroid/repo`)](/en/guide/updates#f-droid) · [Obtainium](/en/guide/updates#obtainium)
+Also available via [F-Droid repository](/en/guide/updates#f-droid), [Obtainium](/en/guide/updates#obtainium), and [permanent direct links](/en/guide/updates#direct-links).
 
 ### Android
 

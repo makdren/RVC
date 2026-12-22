@@ -88,25 +88,10 @@ https://rvc.rowny.shop/guide/android-tv#добавить-подписку-с-т�
 
 ## Настройте ответ для RVC
 
-Вставка карточки меняет страницу пользователя. Формат конфигурации для RVC задаётся отдельно. В **Subscription → Response Rules** добавьте объект ниже в массив `rules` текущего конфига. Поставьте его выше общего правила выдачи или блокировки. Правило браузера с типом `BROWSER` оставьте на месте.
+Вставка карточки меняет страницу пользователя, а формат выдачи задаётся отдельно в **Subscription → Response Rules** (см. готовое правило в [Настройка Remnawave](/provider/#response-rules)):
 
-```json
-{
-  "name": "RVC",
-  "description": "Ссылки на серверы для RVC на Android, Android TV и Windows",
-  "enabled": true,
-  "operator": "AND",
-  "conditions": [
-    { "headerName": "user-agent", "operator": "REGEX", "value": "^RVC/", "caseSensitive": false }
-  ],
-  "responseType": "XRAY_BASE64",
-  "responseModifications": {
-    "ignoreServeJsonAtBaseSubscription": true
-  }
-}
-```
-
-Для обычного списка серверов выберите `XRAY_BASE64`. Если вы передаёте свой полный шаблон Xray с маршрутизацией и балансировщиками, выберите [вариант XRAY_JSON](/provider/#response-rules). Выберите один формат для RVC, поскольку Remnawave применяет первое совпавшее правило. [Справочник Response Rules](https://docs.rw/learn-en/routing-rules/).
+- Для шаблонов с маршрутизацией, DNS и балансировщиком («Автовыбор») используйте `XRAY_JSON` и `additionalExtendedClientsRegex: ["^RVC/"]`.
+- Для обычного списка серверов достаточно `XRAY_BASE64`. Для Linux ссылки на релизы доступны на странице [релизов linux-v…](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 
 ## Сохраните изменения и проверьте
 

@@ -10,7 +10,7 @@ Another app's VPN is active, so its local tunnel is replying on behalf of the se
 
 ## "Auto-select" is a regular server instead of a load balancer
 
-Your provider is serving the subscription to RVC as base64 instead of `XRAY_JSON`. Ask your provider to add a Remnawave Response Rule for `RVC` returning `XRAY_JSON` — see [Remnawave Setup](/en/provider/#response-rules).
+Your provider is serving the subscription as base64 instead of `XRAY_JSON`. RVC automatically probes `Happ/1.0/RVC` to recover Auto-select when possible, though it's best if your provider adds a Remnawave Response Rule for `^RVC` returning `XRAY_JSON` — see [Remnawave Setup](/en/provider/#response-rules).
 
 ## "Device limit reached"
 
@@ -35,3 +35,11 @@ Some Android skins (MIUI/HyperOS, OriginOS, EMUI) kill background apps aggressiv
 ## Where are the logs?
 
 In release builds, core logging is intentionally disabled because logs would record visited websites and server addresses.
+
+## Windows & Linux: VPN asks for administrator rights
+
+Creating a TUN interface requires elevated privileges. On Windows, approve the UAC prompt (or enable **Start without UAC prompt** with autostart in Settings). On Linux, install the `.deb` package or run `./install.sh --system` — `cap_net_admin` is granted automatically so no password is needed. If you prefer not to elevate, use [Proxy Mode](/en/guide/proxy).
+
+## Windows 11: tray icon is hidden
+
+Windows 11 hides new tray icons behind the `^` overflow arrow. Drag the RVC icon onto the taskbar or enable it in **Settings → Personalization → Taskbar → Other system tray icons**.

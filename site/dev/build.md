@@ -13,12 +13,11 @@
 
 ```sh
 ./scripts/fetch-natives.sh   # собирает Xray и AmneziaWG из зафиксированных исходников, проверяет и урезает геобазы
-python scripts/build-veil.py # собирает libveil-go.so для четырёх ABI
-./scripts/build-rust.sh      # librvcnet.so для четырёх ABI
-./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.2.2
+./scripts/build-rust.sh      # librvcnet.so (сеть и Veil) для четырёх ABI
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.4
 ```
 
-APK появятся в `app/build/outputs/apk/release/`. Будут отдельные файлы для каждой архитектуры и универсальный APK. В Windows вместо `./gradlew` можно вызвать `.\gradlew.bat`. В PowerShell берите целиком в кавычки аргументы с версией, например `"-PrvcVersion=1.2.2"`.
+APK появятся в `app/build/outputs/apk/release/`. Будут отдельные файлы для каждой архитектуры и универсальный APK. В Windows вместо `./gradlew` можно вызвать `.\gradlew.bat`. В PowerShell берите целиком в кавычки аргументы с версией, например `"-PrvcVersion=1.3.4"`.
 
 ## Подпись
 
@@ -64,33 +63,42 @@ RVC читает `update.json` из последнего Android-релиза п
 В Git Bash нужны JDK 21, Go 1.27 и Rust с целью `x86_64-pc-windows-gnu` (MinGW-w64). Модуль `desktop/` — Compose Multiplatform поверх общего модуля `shared`.
 
 ```sh
-desktop/scripts/build-natives.sh    # rvc-core.exe (Go + Xray-core), rvcnet.dll, wintun.dll и геобазы → desktop/resources/windows
-python desktop/scripts/build-veil.py # rvc-veil.exe → desktop/resources/windows
-./gradlew :desktop:test :desktop:createReleaseDistributable -PrvcDesktopVersion=1.1.4
-powershell -File desktop/installer/build-cds.ps1 -AppDir desktop/build/compose/binaries/main-release/app/RVC
-powershell -File desktop/installer/build-portable.ps1 -Version 1.1.4 -OutDir dist
+desktop/scripts/build-natives.sh         # rvc-core.exe (Go + Xray-core), rvcnet.dll (сеть и Veil), wintun.dll и геобазы
+python desktop/scripts/build-xray-rust.py # опционально: rvc-xray-rust.exe
+./gradlew :desktop:test :desktop:createReleaseDistributable "-PrvcDesktopVersion=1.2.3"
 ```
 
-`build-cds.ps1` добавляет архив классов (быстрее запуск), `build-portable.ps1` кладёт `portable.txt` и упаковывает папку в `dist/RVC-windows-<версия>-portable.zip`. Скрипт проверяет, что `RVC.cfg` записан без BOM: с ним лаунчер падает с «Failed to launch JVM».
+Для распространения папка `desktop/build/compose/binaries/main-release/app/RVC` упаковывается в `RVC-windows.zip` с файлом `portable.txt` и проверяется контрольная сумма.
 
 Выпуск — отдельным релизом `windows-vX.Y.Z`, **не** «последним», чтобы `releases/latest` по-прежнему вёл к Android и его `update.json`:
 
 ```sh
-python scripts/make-windows-update.py 1.1.4 dist makdren/RVC notes-windows.txt   # update-windows.json
-gh release create windows-v1.1.4 -R makdren/RVC --latest=false dist/RVC-windows-1.1.4-portable.zip dist/RVC-windows-1.1.4-source.zip dist/update-windows.json
+python scripts/make-windows-update.py 1.2.3 dist makdren/RVC notes-windows.txt   # update-windows.json
+gh release create windows-v1.2.3 -R makdren/RVC --latest=false dist/RVC-windows.zip dist/RVC-windows-1.2.3-source.zip dist/update-windows.json
 ```
 
 RVC для Windows находит самый свежий релиз `windows-v…` через GitHub API и читает из него `update-windows.json`:
 
 ```json
 {
-  "version": "1.1.4",
+  "version": "1.2.3",
   "notes": ["Что изменилось"],
-  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.1.4/RVC-windows-1.1.4-portable.zip", "sha256": "…", "size": 76782151}
+  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.2.3/RVC-windows.zip", "sha256": "…", "size": 89761181}
 }
 ```
 
 Архив принимается только с `github.com/makdren/RVC/releases/download/windows-v…` и только при совпадении размера и SHA-256. RVC распаковывает его, заменяет файлы в своей папке (кроме `data` и `portable.txt`) и перезапускается; номер версии должен расти.
+
+## Linux {#linux}
+
+На Ubuntu / Debian (с установленными `build-essential`, `pkg-config`, `libgtk-3-dev`, `libayatana-appindicator3-dev`, `python3`, JDK 21, Go 1.24+ и Rust) сборка выполняется одной командой из корня архива исходников:
+
+```sh
+chmod +x desktop/linux/build-linux.sh
+RVC_VERSION=1.2.3 ./desktop/linux/build-linux.sh amd64
+```
+
+В `dist/` появятся `rvc_1.2.3_amd64.deb` и `RVC-linux-1.2.3-amd64-portable.tar.gz`. Для автоматической сборки и публикации тега `linux-vX.Y.Z` в репозитории настроен GitHub Actions workflow `.github/workflows/build-linux.yml`.
 
 ## Этот сайт
 

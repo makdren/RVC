@@ -16,9 +16,8 @@ In VPN mode, the TUN file descriptor is passed directly into the core. A local p
 
 | Process | Contents |
 | :-- | :-- |
-| `com.makdren.rvc` | UI, VpnService, Xray-core (Go runtime from AndroidLibXrayLite), Rust module |
+| `com.makdren.rvc` | UI, VpnService, Xray-core (Go runtime from AndroidLibXrayLite) or `xray-rust`, built-in `rvcnet` module (networking & Veil `VWP/1`) |
 | `com.makdren.rvc:awg` | amneziawg-go only. Started when connecting to AmneziaWG or querying its version |
-| `com.makdren.rvc:veil` | Isolated Veil bridge (`libveil-go.so`): accepts local Xray connections and forwards them over `VWP/1` |
 
 AmneziaWG runs in a separate process because two Go runtimes (Xray and amneziawg-go) cannot coexist in one process: loading the second one crashes the app. The processes communicate over Binder: the VPN service sends a duplicate of the TUN descriptor and receives tunnel sockets back to protect them from routing loops.
 
@@ -29,7 +28,7 @@ AmneziaWG runs in a separate process because two Go runtimes (Xray and amneziawg
 | UI | Kotlin, Jetpack Compose, RenderEffect-based "liquid glass" |
 | Core | Xray-core (AndroidLibXrayLite) by default or optional `xray-rust` (0.12.0, experimental Rust core), built-in TUN inbound |
 | AmneziaWG | amneziawg-go 3.1 (JNI adapter from amneziawg-android) in the `:awg` process |
-| Veil | `rvcbridge` (`libveil-go.so`) in the `:veil` process, wired as a local SOCKS5 outbound for Xray |
+| Veil | Built into Rust `librvcnet.so` (`VWP/1`), running in-process as a local SOCKS5 outbound for Xray |
 | Networking | Rust: reqwest + rustls (subscriptions, geodatabases, updates), 2-thread tokio (TCP ping), ICMP sockets, manual DoH (RFC 8484), memmap2 (geodatabase trimming) |
 | Storage | Encrypted files (AES-256-GCM, key in Android Keystore) |
 | Background jobs | WorkManager syncs subscriptions, autorouting, geodatabases, and notifications roughly once an hour. Version checks via WorkManager run roughly once a day, alongside a separate check when the app is open |
@@ -40,14 +39,25 @@ AmneziaWG runs in a separate process because two Go runtimes (Xray and amneziawg
 | Component | Technology |
 | :-- | :-- |
 | UI | Kotlin, Compose Multiplatform (Desktop), common `shared` module: parsers, config builder, routing |
-| Core | `rvc-core.exe` — Xray-core as a Go library in a separate process (plus `rvc-veil.exe` for Veil). Commands and configs are JSON lines over stdin, with no temp files or control ports. Both child processes are bound to a Windows Job Object (`KILL_ON_JOB_CLOSE`), ensuring exit or crash cleans up cores and routes |
+| Core | `rvc-core.exe` (Xray-core as a Go library) or optional `rvc-xray-rust.exe` (`xray-rust 0.12.0`). Commands and configs are JSON lines over stdin, with no temp files or control ports. The child process is bound to a Windows Job Object (`KILL_ON_JOB_CLOSE`), ensuring exit or crash cleans up cores and routes |
 | TUN | Xray TUN inbound on wintun: adapter "RVC", `10.33.0.2/30`, DNS `10.33.0.1`. Routes (`autoSystemRoutingTable`), outbound binding to the physical adapter, and WFP filters are managed by the core itself; on wake from sleep (`WM_POWERBROADCAST`), the tunnel reconnects automatically |
-| Networking | `rvcnet.dll` — the same Rust module used on Android, exposed via C ABI and JNA |
+| Networking & Veil | `rvcnet.dll` — the same Rust module used on Android (networking & built-in Veil `VWP/1`), exposed via C ABI and JNA |
 | Storage | JSON encrypted with DPAPI. Portable builds store `data/state.bin`; earlier installed builds used `%LOCALAPPDATA%\RVC\state.bin` |
 | Ping | Temporary Xray instance inside `rvc-core`: even while TUN is active, its outbounds bypass the tunnel |
 | Tray | Custom popup menu window over `java.awt.TrayIcon`; a second launch forwards links to the running instance via an `inbox` directory (WatchService) |
 
 When minimized to the tray, the window is destroyed completely and traffic counters stop polling: the core uses about 30 MB while the window still restores immediately even after long idle periods.
+
+## Linux {#linux}
+
+| Component | Technology |
+| :-- | :-- |
+| UI | Kotlin, Compose Multiplatform (Desktop), common `shared` module |
+| Core | `rvc-core` (Xray-core as a Go library in a child process; JSON over stdin) |
+| TUN & privileges | Xray TUN inbound (`rvc0`). `.deb` and `install.sh --system` grant `cap_net_admin,cap_net_raw+ep` on `rvc-core` for rootless VPN; falls back to `pkexec` (Polkit) if unset |
+| Networking & Veil | `librvcnet.so` — shared Rust module (networking & built-in Veil `VWP/1`) via JNA |
+| Storage | JSON encrypted with AES-256-GCM. Profile lives in `~/.local/share/rvc` (or `data/` in portable mode) |
+| System proxy | GNOME `gsettings` (previous proxy settings are restored on disconnect) |
 
 ## Power efficiency
 

@@ -16,7 +16,7 @@ Below the name, you see the provider's description or the protocol and transport
 
 The **Ping** button tests all servers. A green number shows latency in milliseconds; "no response" (`нет`) means the server did not reply.
 
-On Android, swipe right on a server row until the **Ping** hint highlights, then release. The result appears directly on that row.
+On Android, swipe right on a server row until the **Ping** hint highlights, then release. On Windows and Linux, click the ping value or ping icon on the right side of a row (or pick **Ping** from the context menu) without changing the active server.
 
 ### Ping Types
 
