@@ -119,7 +119,22 @@ private fun RvcContent(vm: MainViewModel, television: Boolean) {
                 Toasts(vm)
             }
             if (vm.showAdd) AddDialog(vm)
-            vm.pendingTvPair?.let { app.rvc.ui.screens.TvSendDialog(vm, it) }
+            if (vm.showReceiveTransfer) {
+                app.rvc.ui.screens.TvReceiveDialog(vm) { vm.showReceiveTransfer = false }
+            }
+            val sendOffer = vm.pendingTvPair
+            val sendPreselect = vm.sendTransferPreselect
+            if (sendOffer != null || sendPreselect != null) {
+                app.rvc.ui.screens.TvSendDialog(
+                    vm = vm,
+                    initialOffer = sendOffer,
+                    preselectIds = sendPreselect,
+                    onDismiss = {
+                        vm.pendingTvPair = null
+                        vm.sendTransferPreselect = null
+                    },
+                )
+            }
             vm.pendingLink?.let { ConfirmLinkDialog(it, vm::confirmLink) }
         }
     }

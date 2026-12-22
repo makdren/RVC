@@ -19,8 +19,9 @@ Your provider gives you a subscription link in your account dashboard, on the su
 - **Manually.** Tap **+** in the header → **Enter link**. You can paste one or more server links (`vless://…`, `hy2://…`, `veil://…`), a WireGuard / AmneziaWG configuration, or JSON with [compatible sing-box servers](/en/provider/subscription#body-formats).
 - **Share.** You can share text containing a link to RVC from any app.
 - **QR code.** Tap **+** → **Scan QR** to open the camera, or **QR from image** to read a code from a file. Check the recognized link and tap **Add**.
+- **From another RVC device.** In **Subscriptions**, use **Receive** and **Send** to transfer one or multiple subscriptions directly over your local network between Android, Android TV, Windows, and Linux — via QR code, automatic device discovery with a 6-digit PIN, or a copyable transfer code.
 
-For TVs, there is a dedicated [Android TV interface](/en/guide/android-tv) that lets you transfer a subscription from your phone via QR code.
+For TVs, there is a dedicated [Android TV interface](/en/guide/android-tv) that lets you transfer subscriptions from your phone or PC.
 
 Once added, a provider card appears on the home screen with remaining traffic, expiration date, last update timestamp, and quick links. The round button next to the announcement refreshes that subscription; if there is no announcement, the button is in the card header.
 

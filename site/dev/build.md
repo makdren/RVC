@@ -14,10 +14,10 @@
 ```sh
 ./scripts/fetch-natives.sh   # собирает Xray и AmneziaWG из зафиксированных исходников, проверяет и урезает геобазы
 ./scripts/build-rust.sh      # librvcnet.so (сеть и Veil) для четырёх ABI
-./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.4
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.5
 ```
 
-APK появятся в `app/build/outputs/apk/release/`. Будут отдельные файлы для каждой архитектуры и универсальный APK. В Windows вместо `./gradlew` можно вызвать `.\gradlew.bat`. В PowerShell берите целиком в кавычки аргументы с версией, например `"-PrvcVersion=1.3.4"`.
+APK появятся в `app/build/outputs/apk/release/`. Будут отдельные файлы для каждой архитектуры и универсальный APK. В Windows вместо `./gradlew` можно вызвать `.\gradlew.bat`. В PowerShell берите целиком в кавычки аргументы с версией, например `"-PrvcVersion=1.3.5"`.
 
 ## Подпись
 
@@ -65,7 +65,7 @@ RVC читает `update.json` из последнего Android-релиза п
 ```sh
 desktop/scripts/build-natives.sh         # rvc-core.exe (Go + Xray-core), rvcnet.dll (сеть и Veil), wintun.dll и геобазы
 python desktop/scripts/build-xray-rust.py # опционально: rvc-xray-rust.exe
-./gradlew :desktop:test :desktop:createReleaseDistributable "-PrvcDesktopVersion=1.2.3"
+./gradlew :desktop:test :desktop:createReleaseDistributable "-PrvcDesktopVersion=1.2.4"
 ```
 
 Для распространения папка `desktop/build/compose/binaries/main-release/app/RVC` упаковывается в `RVC-windows.zip` с файлом `portable.txt` и проверяется контрольная сумма.
@@ -73,17 +73,17 @@ python desktop/scripts/build-xray-rust.py # опционально: rvc-xray-rus
 Выпуск — отдельным релизом `windows-vX.Y.Z`, **не** «последним», чтобы `releases/latest` по-прежнему вёл к Android и его `update.json`:
 
 ```sh
-python scripts/make-windows-update.py 1.2.3 dist makdren/RVC notes-windows.txt   # update-windows.json
-gh release create windows-v1.2.3 -R makdren/RVC --latest=false dist/RVC-windows.zip dist/RVC-windows-1.2.3-source.zip dist/update-windows.json
+python scripts/make-windows-update.py 1.2.4 dist makdren/RVC notes-windows.txt   # update-windows.json
+gh release create windows-v1.2.4 -R makdren/RVC --latest=false dist/RVC-windows.zip dist/RVC-windows-1.2.4-source.zip dist/update-windows.json
 ```
 
 RVC для Windows находит самый свежий релиз `windows-v…` через GitHub API и читает из него `update-windows.json`:
 
 ```json
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "notes": ["Что изменилось"],
-  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.2.3/RVC-windows.zip", "sha256": "…", "size": 89761181}
+  "portable": {"url": "https://github.com/makdren/RVC/releases/download/windows-v1.2.4/RVC-windows.zip", "sha256": "…", "size": 89761181}
 }
 ```
 
@@ -95,10 +95,10 @@ RVC для Windows находит самый свежий релиз `windows-v�
 
 ```sh
 chmod +x desktop/linux/build-linux.sh
-RVC_VERSION=1.2.3 ./desktop/linux/build-linux.sh amd64
+RVC_VERSION=1.2.4 ./desktop/linux/build-linux.sh amd64
 ```
 
-В `dist/` появятся `rvc_1.2.3_amd64.deb` и `RVC-linux-1.2.3-amd64-portable.tar.gz`. Для автоматической сборки и публикации тега `linux-vX.Y.Z` в репозитории настроен GitHub Actions workflow `.github/workflows/build-linux.yml`.
+В `dist/` появятся `rvc_1.2.4_amd64.deb` и `RVC-linux-1.2.4-amd64-portable.tar.gz`. Для автоматической сборки и публикации тега `linux-vX.Y.Z` в репозитории настроен GitHub Actions workflow `.github/workflows/build-linux.yml`.
 
 ## Этот сайт
 

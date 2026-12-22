@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
@@ -162,9 +164,22 @@ fun SubscriptionsScreen(vm: MainViewModel) {
     val subs by vm.store.subscriptions.collectAsStateWithLifecycle()
     val nodes by vm.store.nodes.collectAsStateWithLifecycle()
     ScreenScaffold("Подписки", onBack = { vm.back() }, actions = {
+        GlassIconButton(Icons.Rounded.QrCode2, "Принять с устройства") { vm.showReceiveTransfer = true }
+        if (subs.isNotEmpty()) {
+            GlassIconButton(Icons.AutoMirrored.Rounded.Send, "Отправить на устройство") {
+                vm.sendTransferPreselect = subs.map { it.id }.toSet()
+            }
+        }
         GlassIconButton(Icons.Rounded.Refresh, "Обновить все") { vm.updateAll() }
     }) {
-        if (subs.isEmpty()) item { EmptyState("Подписок нет", "Добавьте ссылку из личного кабинета провайдера.") { PrimaryButton("Добавить") { vm.showAdd = true } } }
+        if (subs.isEmpty()) item {
+            EmptyState("Подписок нет", "Добавьте ссылку из личного кабинета провайдера или примите с другого устройства.") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton("Добавить", Modifier.fillMaxWidth()) { vm.showAdd = true }
+                    PrimaryButton("Принять с устройства", Modifier.fillMaxWidth()) { vm.showReceiveTransfer = true }
+                }
+            }
+        }
         items(subs, key = { it.id }) { sub -> SubscriptionCard(vm, sub) }
         val manual = nodes[ProxyNode.MANUAL_SOURCE].orEmpty()
         if (manual.isNotEmpty()) item("manual") {
@@ -184,7 +199,7 @@ private fun SubscriptionCard(vm: MainViewModel, sub: Subscription) {
     var delete by remember { mutableStateOf(false) }
     val meta = sub.meta
     // URL прячется, если провайдер прислал hide-url или ссылка пришла зашифрованной (crypt1).
-    val hidden = meta.hideUrl || sub.importedVia == "crypt1"
+    val hidden = sub.isUrlHidden
 
     GlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,6 +254,7 @@ private fun SubscriptionCard(vm: MainViewModel, sub: Subscription) {
         // Кнопки переносятся на новую строку, а не сжимают друг друга: раньше «Удалить» превращалась в полоску.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill("Обновить", Icons.Rounded.Refresh, onClick = { vm.update(sub.id) })
+            Pill("Отправить", Icons.AutoMirrored.Rounded.Send, onClick = { vm.sendTransferPreselect = setOf(sub.id) })
             Pill("Имя", Icons.Rounded.Edit, onClick = { rename = true })
             if (!hidden) Pill("Ссылка", Icons.Rounded.ContentCopy, onClick = {
                 app.rvc.ui.copySensitive(context, "Подписка", sub.url)

@@ -113,7 +113,7 @@ fun TvRoot(vm: MainViewModel) {
             Spacer(Modifier.height(8.dp))
             HorizontalDivider(color = c.separator)
             Spacer(Modifier.height(8.dp))
-            TvAction("С телефона по QR", Icons.Rounded.QrCodeScanner,
+            TvAction("С телефона или ПК", Icons.Rounded.QrCodeScanner,
                 Modifier.fillMaxWidth().then(if (firstActionIsPairing) Modifier.focusRequester(firstFocus) else Modifier),
                 primary = subscriptions.isEmpty()) { pairing = true }
             TvAction("Добавить подписку", Icons.Rounded.Add, Modifier.fillMaxWidth()) { vm.showAdd = true }
@@ -322,9 +322,9 @@ fun TvRoot(vm: MainViewModel) {
                         GlassPanel(Modifier.fillMaxWidth(), padding = 22.dp) {
                             Text("Добавьте первую подписку", style = RvcType.title, color = c.text)
                             Spacer(Modifier.height(6.dp))
-                            Text("Удобнее с телефона: откройте QR-код на TV и отправьте ссылку из RVC.", style = RvcType.body, color = c.textSecondary)
+                            Text("Удобнее с телефона или ПК: откройте QR-код на TV и отправьте подписку из RVC.", style = RvcType.body, color = c.textSecondary)
                             Spacer(Modifier.height(16.dp))
-                            TvAction("Добавить с телефона", Icons.Rounded.QrCodeScanner, primary = true) { pairing = true }
+                            TvAction("Принять с телефона или ПК", Icons.Rounded.QrCodeScanner, primary = true) { pairing = true }
                         }
                     }
                     items(subscriptions, key = { "subscription-${it.id}" }) { sub ->

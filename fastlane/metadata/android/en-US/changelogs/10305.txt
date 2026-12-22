@@ -1,0 +1,3 @@
+Encrypted local-network subscription transfer between RVC clients (Android, Android TV, Windows, and Linux) via QR code, 6-digit PIN with automatic device discovery, or copyable transfer code.
+Batch transfer for one or multiple subscriptions while preserving hidden URLs, plus reading transfer QR codes from images.
+Improved import reliability and local transfer stability when VPN is active.

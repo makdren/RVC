@@ -39,31 +39,7 @@ fun SubscriptionImportDialog(vm: MainViewModel) {
     val image = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             reading = true
-            val result = withContext(Dispatchers.IO) { runCatching {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
-                    val out = java.io.ByteArrayOutputStream()
-                    val buffer = ByteArray(8192)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        check(out.size() + count <= 8 * 1024 * 1024) { "Изображение больше 8 МБ" }
-                        out.write(buffer, 0, count)
-                    }
-                    out.toByteArray()
-                } ?: error("Не удалось открыть изображение")
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                check(bounds.outWidth > 0 && bounds.outHeight > 0) { "Не удалось прочитать изображение" }
-                var sample = 1
-                while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) sample *= 2
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size,
-                    BitmapFactory.Options().apply { inSampleSize = sample }) ?: error("Не удалось прочитать изображение")
-                try {
-                    val pixels = IntArray(bitmap.width * bitmap.height)
-                    bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                    QRCodeReaderResult(pixels, bitmap.width, bitmap.height)
-                } finally { bitmap.recycle() }
-            } }
+            val result = withContext(Dispatchers.IO) { runCatching { decodeQrFromImageUri(context, uri) } }
             reading = false
             result.onSuccess(::fill).onFailure { vm.toast("QR-код не найден или изображение не удалось прочитать") }
         }
@@ -104,6 +80,12 @@ fun SubscriptionImportDialog(vm: MainViewModel) {
                     }
                 }
                 RvcActionButton(if (reading) "Чтение QR…" else "QR из изображения", primary = false, enabled = !reading, onClick = ::openImage)
+                if (!app.rvc.ui.isTelevision(context)) {
+                    RvcActionButton("Принять с другого устройства", primary = false) {
+                        vm.showAdd = false
+                        vm.showReceiveTransfer = true
+                    }
+                }
                 Text("Проверьте данные перед добавлением.")
             }
     }
@@ -112,6 +94,38 @@ fun SubscriptionImportDialog(vm: MainViewModel) {
 @Composable
 private fun rememberSaveableImportText() =
     androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+
+internal fun decodeQrFromImageUri(context: android.content.Context, uri: android.net.Uri): String {
+    val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            check(out.size() + count <= 8 * 1024 * 1024) { "Изображение больше 8 МБ" }
+            out.write(buffer, 0, count)
+        }
+        out.toByteArray()
+    } ?: error("Не удалось открыть изображение")
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    check(bounds.outWidth > 0 && bounds.outHeight > 0) { "Не удалось прочитать изображение" }
+    var sample = 1
+    while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) sample *= 2
+    val bitmap = BitmapFactory.decodeByteArray(
+        bytes,
+        0,
+        bytes.size,
+        BitmapFactory.Options().apply { inSampleSize = sample },
+    ) ?: error("Не удалось прочитать изображение")
+    return try {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        QRCodeReaderResult(pixels, bitmap.width, bitmap.height)
+    } finally {
+        bitmap.recycle()
+    }
+}
 
 private fun QRCodeReaderResult(pixels: IntArray, width: Int, height: Int): String =
     com.google.zxing.qrcode.QRCodeReader().decode(

@@ -6,11 +6,11 @@ on:
       source_tag:
         description: 'Release tag with RVC-windows-<version>-source.zip'
         required: true
-        default: 'windows-v1.2.3'
+        default: 'windows-v1.2.4'
       version:
-        description: 'Desktop version (e.g. 1.2.3)'
+        description: 'Desktop version (e.g. 1.2.4)'
         required: true
-        default: '1.2.3'
+        default: '1.2.4'
       publish_release:
         description: 'Publish GitHub release linux-v<version>'
         type: boolean
@@ -92,10 +92,10 @@ jobs:
         run: |
           TAG="linux-v${{ inputs.version }}"
           cat > /tmp/rvc-linux-notes.md <<'EOF'
-          ### Первая сборка для Linux (x64)
-          - Десктопный клиент RVC с привычным интерфейсом, системным треем, горячими клавишами и встроенным протоколом Veil.
-          - Доступен пакет `.deb` (Ubuntu, Debian, Linux Mint) и портативный архив `.tar.gz` со скриптом установки `install.sh` для любых дистрибутивов.
-          - Режим VPN без постоянного ввода пароля (`cap_net_admin`) и режим локального прокси.
+          ### Передача подписок между клиентами
+          - **Обмен по локальной сети без серверов:** отправка и приём подписок между Linux, Windows, Android и Android TV по QR-коду, 6-значному коду через автопоиск устройств или по скопированному коду передачи.
+          - **Пакетная отправка и конфиденциальность:** выбор одной или сразу нескольких подписок, сохранение скрытых ссылок (`hide-url` / `crypt1`) и чтение QR-кода передачи из изображения.
+          - **Удобный интерфейс:** адаптивные диалоги передачи для узких окон и улучшенная обработка ошибок импорта.
 
           Подробнее: [Руководство по установке на Linux](https://rvc.rowny.shop/guide/linux)
           EOF

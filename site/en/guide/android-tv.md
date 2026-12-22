@@ -16,16 +16,16 @@ large buttons, clear focus highlights, and a location list. Android 8.0 or newer
 2. Open the file in your TV's file manager. If Android asks for permission to install apps from that file manager, allow it.
 3. Launch RVC from the TV apps list.
 
-## Transfer a Subscription from Your Phone
+## Transfer a Subscription from Phone or PC
 
-Your Android phone must also have **RVC** installed.
-The phone and TV must be connected to the same local network over Wi-Fi or Ethernet.
+Your phone or computer must also have **RVC** installed.
+Both devices must be connected to the same local network over Wi-Fi or Ethernet.
 
-1. On the TV, select **From phone via QR**.
-2. On your phone, open RVC → **Add** → **Scan QR** and point the camera at the TV screen.
-3. In the window that opens, pick a saved subscription or paste a provider link.
+1. On the TV, select **From phone or PC** to display the QR code and 6-digit verification code.
+2. On your phone, open RVC → **Subscriptions → Send** (or **+ → Scan QR**) and scan the TV screen or select the TV from nearby devices and enter the 6-digit code. On Windows/Linux, open **Subscriptions → Send**, pick the TV from the nearby devices list, and enter the 6-digit code.
+3. Select one or more subscriptions (or paste a link).
 4. Tap **Send**.
-5. On the TV, check the provider domain and confirm **Add**.
+5. On the TV, verify the list and confirm **Add**.
 
 <div class="tv-shots">
   <figure><img src="/images/android-tv-pair-1.2.0.webp" alt="QR code with countdown timer and subscription transfer steps" loading="lazy"><figcaption>Example transfer screen. Open the QR code on your TV to add a subscription.</figcaption></figure>

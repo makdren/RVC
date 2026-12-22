@@ -6,7 +6,30 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
-## 1.3.4 <Badge type="tip" text="latest" /> {#v1-3-4}
+## 1.3.5 <Badge type="tip" text="latest" /> {#v1-3-5}
+
+<small>December 22, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.5)</small>
+
+- **Cross-client subscription transfer.** You can now send and receive subscriptions directly between all RVC clients (Android, Android TV, Windows, and Linux) over your local network with no relay servers — via QR code, automatic device discovery with a 6-digit code, or a copyable transfer code.
+- **Batch transfer & hidden links.** Send one or multiple subscriptions at once, read transfer QR codes from images, and keep provider `hide-url` links hidden on both devices.
+- **Reliability with active VPN.** Local LAN discovery and sockets bind directly to Wi-Fi/Ethernet so an active VPN tunnel does not block transfers.
+
+## Windows 1.2.4 <Badge type="info" text="Windows" /> {#windows-v1-2-4}
+
+<small>December 22, 2026 · [Windows release](https://github.com/makdren/RVC/releases/tag/windows-v1-2-4)</small>
+
+- **Cross-client subscription transfer.** Added **Receive** and **Send** dialogs with QR code generation, automatic LAN device discovery, 6-digit verification code, code paste, and QR-from-image import.
+- **Multiple subscriptions & privacy.** Supports batch sending and preserves hidden subscription links (`hide-url`).
+- **Polished UX.** Transfer dialogs adapt cleanly to narrow windows, and import errors show clear details when a subscription fails to load.
+
+## Linux 1.2.4 <Badge type="info" text="Linux" /> {#linux-v1-2-4}
+
+<small>December 22, 2026 · [Linux release](https://github.com/makdren/RVC/releases/tag/linux-v1-2-4)</small>
+
+- **Cross-client subscription transfer.** Added direct encrypted subscription sharing with Android, Android TV, Windows, and other Linux PCs via QR code, 6-digit PIN discovery, or copyable code.
+- **Batch transfer & hidden links.** Transfer multiple subscriptions at once, read transfer QR codes from image files, and keep hidden URLs private.
+
+## 1.3.4 {#v1-3-4}
 
 <small>December 21, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.4)</small>
 

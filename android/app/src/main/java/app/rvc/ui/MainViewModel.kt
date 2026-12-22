@@ -73,6 +73,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var checking by mutableStateOf(false)
         private set
     var showAdd by mutableStateOf(false)
+    var showReceiveTransfer by mutableStateOf(false)
+    var sendTransferPreselect by mutableStateOf<Set<String>?>(null)
     var pendingTvPair by mutableStateOf<app.rvc.net.TvPairOffer?>(null)
 
     /** Состояние обновления приложения: null — нет действий, иначе текст для кнопки. */
@@ -366,7 +368,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun handleDeepLink(uri: String): Boolean {
         if (uri.startsWith("rvc://tvpair/")) {
             pendingTvPair = app.rvc.net.TvPairing.offer(uri)
-            if (pendingTvPair == null) toast("Не удалось прочитать код телевизора. Откройте новый QR-код")
+            if (pendingTvPair == null) toast("Не удалось прочитать код устройства. Откройте новый QR-код")
             return false
         }
         val link = DeepLinks.parse(uri)
@@ -435,6 +437,67 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             DeepLink.Disconnect -> disconnect()
             DeepLink.Toggle -> toggle()
             DeepLink.Status -> Unit
+        }
+    }
+
+    fun importTransferBundle(bundle: app.rvc.core.TransferBundle) {
+        if (bundle.items.isEmpty()) return
+        updating = true
+        viewModelScope.launch {
+            var ok = 0
+            var lastTitle: String? = null
+            var firstError: String? = null
+            val addedNodes = mutableListOf<ProxyNode>()
+            try {
+                for (item in bundle.items) {
+                    when (val link = app.rvc.core.ImportData.parse(item.text)) {
+                        is DeepLink.AddSubscription -> {
+                            val via = if (item.hidden || link.hidden) "crypt1" else null
+                            App.subscriptions.add(link.url, item.name ?: link.name, via)
+                                .onSuccess { sub ->
+                                    ok++
+                                    lastTitle = sub.title
+                                    addedNodes += store.nodes.value[sub.id].orEmpty()
+                                }
+                                .onFailure { e ->
+                                    if (firstError == null) firstError = e.message
+                                }
+                        }
+                        is DeepLink.ImportNodes -> {
+                            val count = withContext(Dispatchers.IO) { App.subscriptions.importNodes(link.text) }
+                            if (count > 0) {
+                                ok++
+                                lastTitle = "серверов: $count"
+                                addedNodes += store.nodes.value[ProxyNode.MANUAL_SOURCE].orEmpty()
+                            }
+                        }
+                        is DeepLink.Routing -> {
+                            when (val outcome = App.routing.apply(link.command)) {
+                                is RoutingRepository.Outcome.Imported -> {
+                                    ok++
+                                    lastTitle = "профиль маршрутизации"
+                                }
+                                is RoutingRepository.Outcome.Failed -> {
+                                    if (firstError == null) firstError = outcome.message
+                                }
+                                RoutingRepository.Outcome.Disabled -> Unit
+                            }
+                        }
+                        else -> Unit
+                    }
+                }
+            } finally {
+                updating = false
+            }
+            val total = bundle.items.size
+            when {
+                ok == 0 -> toast(firstError ?: "Не удалось добавить полученные данные")
+                total == 1 -> toast("Добавлено: ${lastTitle ?: "подписка"}")
+                ok == total -> toast("Добавлено подписок: $ok")
+                else -> toast("Добавлено $ok из $total")
+            }
+            if (store.selected.value == null) addedNodes.firstOrNull()?.let(store::select)
+            if (addedNodes.isNotEmpty()) pingAll(addedNodes.distinctBy { it.sourceId to it.id }, background = true)
         }
     }
 

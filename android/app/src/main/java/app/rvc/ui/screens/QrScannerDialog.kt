@@ -45,7 +45,7 @@ fun QrScannerDialog(onResult: (String) -> Unit, onImage: () -> Unit, onDismiss: 
             if (allowed) {
                 Text("Поместите QR-код целиком в рамку", style = RvcType.bodyMedium)
                 CameraPreviewPane(onResult)
-                Text("Подходит QR-код подписки или код с экрана Android TV.", color = Rvc.colors.textSecondary)
+                Text("Подходит QR-код подписки или код передачи с другого устройства RVC.", color = Rvc.colors.textSecondary)
             } else {
                 Text("Разрешите доступ к камере или выберите сохранённое изображение QR-кода.",
                     color = Rvc.colors.textSecondary)

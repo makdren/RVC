@@ -113,6 +113,8 @@ data class Subscription(
 ) {
     val title: String get() = name?.takeIf { it.isNotBlank() } ?: meta.title ?: hostOf(url)
 
+    val isUrlHidden: Boolean get() = meta.hideUrl || importedVia == "crypt1"
+
     val effectiveIntervalHours: Int get() = intervalHours ?: meta.updateIntervalHours ?: 12
 
     companion object {
