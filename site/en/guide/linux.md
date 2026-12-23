@@ -10,7 +10,7 @@ Desktop version of RVC with the same interface, subscriptions, and routing as Wi
 2. Install it from the terminal (or double-click in your Software app):
 
 ```bash
-sudo apt install ./rvc_1.2.4_amd64.deb
+sudo apt install ./rvc_1.2.5_amd64.deb
 ```
 
 RVC will appear in your application menu, and VPN permissions (`cap_net_admin`) are configured automatically so you won't have to type your password on every connect.
@@ -21,8 +21,8 @@ RVC will appear in your application menu, and VPN permissions (`cap_net_admin`) 
 2. Extract and enter the folder:
 
 ```bash
-tar -xzf RVC-linux-1.2.4-amd64-portable.tar.gz
-cd RVC-linux-1.2.4-amd64
+tar -xzf RVC-linux-1.2.5-amd64-portable.tar.gz
+cd RVC-linux-1.2.5-amd64
 ```
 
 Pick one of the three ways to run it:
@@ -94,6 +94,6 @@ You can build `.deb` and portable `.tar.gz` yourself from the release source arc
 2. Run the build script:
    ```bash
    chmod +x desktop/linux/build-linux.sh
-   RVC_VERSION=1.2.4 ./desktop/linux/build-linux.sh amd64
+   RVC_VERSION=1.2.5 ./desktop/linux/build-linux.sh amd64
    ```
    Output packages will appear in `dist/`.

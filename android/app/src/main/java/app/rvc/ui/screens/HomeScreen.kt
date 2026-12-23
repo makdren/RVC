@@ -411,7 +411,7 @@ fun HomeScreen(vm: MainViewModel) {
                     Pill("", Icons.Rounded.Search, description = "Поиск локации", onClick = { vm.navigate(Screen.Locations) })
                     Spacer(Modifier.width(8.dp))
                     Pill(
-                        if (vm.pinging) "Пинг…" else "Пинг", Icons.Rounded.Speed, busy = vm.pinging,
+                        if (vm.pinging) "Пинг…" else "Пинг", Icons.Rounded.Speed, accent = true, busy = vm.pinging,
                         onClick = if (vm.pinging) null else { { vm.pingAll(visibleGroups.flatMap { it.nodes }) } },
                     )
                 }

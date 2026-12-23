@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -79,19 +81,20 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
     var incoming by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("Подготовка защищённой передачи…") }
     var retry by remember { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
 
     fun newCode() {
         val old = receiver
-        receiver = null
-        bitmap = null
+        refreshing = bitmap != null
         attempt++
         old?.close()
     }
 
     LaunchedEffect(attempt) {
+        val myAttempt = attempt
         retry = false
-        status = "Подготовка защищённой передачи…"
+        if (bitmap == null) status = "Подготовка защищённой передачи…"
         var created: PeerTransfer.Receiver? = null
         val result = try {
             withContext(Dispatchers.IO) {
@@ -111,12 +114,19 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
             created?.close()
             throw cancelled
         }
-        result.onFailure {
-            status = app.rvc.core.UserMessage.readable(it.message ?: "Не удалось открыть передачу")
-            retry = true
+        val session = result.getOrElse {
+            if (myAttempt == attempt) {
+                refreshing = false
+                bitmap = null
+                status = app.rvc.core.UserMessage.readable(it.message ?: "Не удалось открыть передачу")
+                retry = true
+            }
+            return@LaunchedEffect
         }
-        val session = result.getOrNull() ?: return@LaunchedEffect
-        receiver = session
+        if (myAttempt != attempt) {
+            session.close()
+            return@LaunchedEffect
+        }
         try {
             val qr = withContext(Dispatchers.Default) {
                 val matrix = com.google.zxing.qrcode.QRCodeWriter().encode(
@@ -132,10 +142,12 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                     setPixels(pixels, 0, 400, 0, 0, 400, 400)
                 }
             }
-            if (receiver !== session) return@LaunchedEffect
+            if (myAttempt != attempt) return@LaunchedEffect
+            receiver = session
             bitmap = qr
+            refreshing = false
             val received = withContext(Dispatchers.IO) { session.receive() }
-            if (receiver !== session) return@LaunchedEffect
+            if (myAttempt != attempt) return@LaunchedEffect
             incoming = received
             if (received == null) {
                 status = if (session.remainingSeconds == 0L) "Срок действия кода истёк." else "Сеанс передачи завершён."
@@ -145,7 +157,8 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            if (receiver === session) {
+            if (myAttempt == attempt) {
+                refreshing = false
                 status = "Передача остановлена."
                 retry = true
                 bitmap = null
@@ -226,10 +239,10 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                 }
             }
             code != null -> receiver?.let { session ->
-                TvPairCode(code, session, compact, tv)
+                TvPairCode(code, session, compact, tv, refreshing)
                 if (!tv) {
                     Spacer(Modifier.height(10.dp))
-                    RvcActionButton("Копировать код передачи", Modifier.fillMaxWidth(), primary = false) {
+                    RvcActionButton("Копировать код передачи", Modifier.fillMaxWidth(), primary = false, accent = true, enabled = !refreshing) {
                         copySensitive(context, "Код передачи", PeerTransfer.uri(session.offer))
                         vm.toast("Код передачи скопирован")
                     }
@@ -263,9 +276,10 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
                 }
             } else if (code != null || retry) {
                 RvcActionButton(
-                    "Новый код",
+                    if (refreshing) "Обновление…" else "Новый код",
                     modifier = if (retry) Modifier.focusRequester(focus) else Modifier,
                     primary = retry,
+                    enabled = !refreshing,
                     onClick = ::newCode,
                 )
             }
@@ -277,7 +291,7 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun TvPairCode(code: android.graphics.Bitmap, session: PeerTransfer.Receiver, compact: Boolean, tv: Boolean) {
+private fun TvPairCode(code: android.graphics.Bitmap, session: PeerTransfer.Receiver, compact: Boolean, tv: Boolean, refreshing: Boolean = false) {
     val c = Rvc.colors
     val qrSize = if (compact) 136.dp else 212.dp
     val painter = remember(code) { BitmapPainter(code.asImageBitmap(), filterQuality = FilterQuality.None) }
@@ -289,7 +303,7 @@ private fun TvPairCode(code: android.graphics.Bitmap, session: PeerTransfer.Rece
             Image(
                 painter,
                 "QR-код для передачи подписки",
-                Modifier.size(qrSize).background(Color.White, RoundedCornerShape(18.dp)).padding(if (compact) 6.dp else 10.dp),
+                Modifier.size(qrSize).graphicsLayer { alpha = if (refreshing) 0.5f else 1f }.background(Color.White, RoundedCornerShape(18.dp)).padding(if (compact) 6.dp else 10.dp),
             )
             Box(
                 Modifier
@@ -365,9 +379,9 @@ private fun TvPairStep(number: String, title: String, text: String, compact: Boo
             Modifier.size(if (compact) 24.dp else 28.dp).background(c.accent.copy(alpha = 0.16f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text(number, style = RvcType.bodyMedium, color = c.accent)
+            Text(number, style = RvcType.bodyMedium.copy(lineHeight = 15.sp), color = c.accent)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(top = if (compact) 1.dp else 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = if (compact) RvcType.bodyMedium else RvcType.headline, color = c.text)
             Text(text, style = if (compact) RvcType.caption else RvcType.body, color = c.textSecondary)
         }
@@ -611,7 +625,7 @@ fun TvSendDialog(
                         singleLine = false,
                         maxLines = 3,
                     )
-                    RvcActionButton("Вставить ссылку", primary = false, enabled = !busy) {
+                    RvcActionButton("Вставить ссылку", primary = false, accent = true, enabled = !busy) {
                         val value = clipboard.getText()?.text.orEmpty()
                         if (value.length <= 64_000) manualText = value.trim() else vm.toast("Слишком большой текст")
                     }
@@ -711,7 +725,7 @@ fun TvSendDialog(
 
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (!tv) {
-                            RvcActionButton("Сканировать QR", primary = false, enabled = !busy) { scanningQr = true }
+                            RvcActionButton("Сканировать QR", primary = false, accent = true, enabled = !busy) { scanningQr = true }
                             RvcActionButton(
                                 if (readingQrImage) "Чтение QR…" else "QR из фото",
                                 primary = false,
@@ -719,7 +733,7 @@ fun TvSendDialog(
                                 onClick = ::openQrImage,
                             )
                         }
-                        RvcActionButton("Вставить код", primary = false, enabled = !busy) {
+                        RvcActionButton("Вставить код", primary = false, accent = true, enabled = !busy) {
                             val value = clipboard.getText()?.text?.trim().orEmpty()
                             val parsed = PeerTransfer.offer(value)
                             if (parsed != null) {

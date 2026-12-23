@@ -10,7 +10,7 @@
 2. Установите пакет через терминал (или откройте его двойным кликом в «Центре приложений»):
 
 ```bash
-sudo apt install ./rvc_1.2.4_amd64.deb
+sudo apt install ./rvc_1.2.5_amd64.deb
 ```
 
 После установки RVC появится в меню приложений, а права для режима VPN (`cap_net_admin`) настроятся автоматически — вводить пароль при каждом подключении не придётся.
@@ -21,8 +21,8 @@ sudo apt install ./rvc_1.2.4_amd64.deb
 2. Распакуйте архив и перейдите в папку:
 
 ```bash
-tar -xzf RVC-linux-1.2.4-amd64-portable.tar.gz
-cd RVC-linux-1.2.4-amd64
+tar -xzf RVC-linux-1.2.5-amd64-portable.tar.gz
+cd RVC-linux-1.2.5-amd64
 ```
 
 Дальше можно выбрать один из трёх вариантов:
@@ -98,6 +98,6 @@ cd RVC-linux-1.2.4-amd64
 2. Запустите скрипт сборки:
    ```bash
    chmod +x desktop/linux/build-linux.sh
-   RVC_VERSION=1.2.4 ./desktop/linux/build-linux.sh amd64
+   RVC_VERSION=1.2.5 ./desktop/linux/build-linux.sh amd64
    ```
    Готовые файлы появятся в папке `dist/`.

@@ -253,8 +253,8 @@ private fun SubscriptionCard(vm: MainViewModel, sub: Subscription) {
         Spacer(Modifier.height(12.dp))
         // Кнопки переносятся на новую строку, а не сжимают друг друга: раньше «Удалить» превращалась в полоску.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill("Обновить", Icons.Rounded.Refresh, onClick = { vm.update(sub.id) })
-            Pill("Отправить", Icons.AutoMirrored.Rounded.Send, onClick = { vm.sendTransferPreselect = setOf(sub.id) })
+            Pill("Обновить", Icons.Rounded.Refresh, accent = true, onClick = { vm.update(sub.id) })
+            Pill("Отправить", Icons.AutoMirrored.Rounded.Send, accent = true, onClick = { vm.sendTransferPreselect = setOf(sub.id) })
             Pill("Имя", Icons.Rounded.Edit, onClick = { rename = true })
             if (!hidden) Pill("Ссылка", Icons.Rounded.ContentCopy, onClick = {
                 app.rvc.ui.copySensitive(context, "Подписка", sub.url)

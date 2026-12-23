@@ -6,7 +6,28 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
-## 1.3.5 <Badge type="tip" text="latest" /> {#v1-3-5}
+## 1.3.6 <Badge type="tip" text="latest" /> {#v1-3-6}
+
+*December 23, 2026 · Android & Android TV*
+
+- **Subscriptions:** Fixed button spacing in the top bar of the subscriptions screen.
+- **Subscription sharing:** Pressing "New code" now refreshes only the QR code without redrawing or collapsing the dialog; improved vertical alignment of step text next to numbered circles.
+- **Accent buttons:** Highlighted key actions with the accent color — "Paste" and "Scan QR" when adding a subscription, as well as primary action buttons across subscriptions, routing, and ping.
+
+## Windows 1.2.5 {#windows-1-2-5}
+
+*December 23, 2026 · Windows (portable)*
+
+- **Subscription sharing:** Pressing "New code" now refreshes only the QR code and pairing code without redrawing the dialog; improved vertical alignment of step text next to numbered circles.
+- **Accent buttons:** Highlighted primary actions with the accent color across import, subscription sharing, routing, subscriptions, and ping.
+
+## Linux 1.2.5 {#linux-1-2-5}
+
+*December 23, 2026 · Linux (.deb and portable tar.gz)*
+
+- Synced UI and subscription-sharing dialog improvements from desktop 1.2.5.
+
+## 1.3.5 {#v1-3-5}
 
 <small>December 22, 2026 · [Android & Android TV release](https://github.com/makdren/RVC/releases/tag/v1.3.5)</small>
 

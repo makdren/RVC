@@ -118,7 +118,7 @@ fun RoutingScreen(vm: MainViewModel) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("Вставить профиль или ссылку", Icons.Rounded.ContentPaste, onClick = {
+                Pill("Вставить профиль или ссылку", Icons.Rounded.ContentPaste, accent = true, onClick = {
                     clipboard.getText()?.text?.let(vm::importRoutingText) ?: vm.toast("Буфер обмена пуст")
                 })
                 Pill("Обновить", Icons.Rounded.Refresh, onClick = { vm.updateAll() })

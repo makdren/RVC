@@ -72,16 +72,16 @@ fun SubscriptionImportDialog(vm: MainViewModel) {
                 RvcTextField(text, { if (it.length <= 64_000) text = it },
                     placeholder = "Ссылка или конфигурация", singleLine = false, maxLines = 5)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RvcActionButton("Вставить", primary = false) { fill(clipboard.getText()?.text) }
+                    RvcActionButton("Вставить", primary = false, accent = true) { fill(clipboard.getText()?.text) }
                     if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
-                        RvcActionButton("Сканировать QR", primary = false, onClick = {
+                        RvcActionButton("Сканировать QR", primary = false, accent = true, onClick = {
                             scanning = true
                         })
                     }
                 }
                 RvcActionButton(if (reading) "Чтение QR…" else "QR из изображения", primary = false, enabled = !reading, onClick = ::openImage)
                 if (!app.rvc.ui.isTelevision(context)) {
-                    RvcActionButton("Принять с другого устройства", primary = false) {
+                    RvcActionButton("Принять с другого устройства", primary = false, accent = true) {
                         vm.showAdd = false
                         vm.showReceiveTransfer = true
                     }

@@ -1,0 +1,4 @@
+- Fixed button spacing in the subscriptions top bar
+- Smooth QR refresh on "New code" without redrawing the dialog
+- Improved vertical alignment of step text next to numbered circles
+- Highlighted "Paste", "Scan QR", and key action buttons with the accent color

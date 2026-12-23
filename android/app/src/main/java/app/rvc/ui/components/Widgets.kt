@@ -106,8 +106,8 @@ fun ScreenScaffold(title: String, onBack: () -> Unit, actions: @Composable RowSc
         ) {
             GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", onClick = onBack)
             Spacer(Modifier.width(12.dp))
-            Text(title, style = RvcType.title, color = Rvc.colors.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            actions()
+            Text(title, style = RvcType.title, color = Rvc.colors.text, modifier = Modifier.weight(1f).padding(end = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
         }
     }
 }
@@ -361,17 +361,20 @@ fun Pill(
     text: String,
     icon: ImageVector? = null,
     modifier: Modifier = Modifier,
-    tint: Color = Rvc.colors.text,
+    accent: Boolean = false,
+    tint: Color = if (accent) Rvc.colors.accent else Rvc.colors.text,
     /** Подпись для TalkBack, когда у кнопки только иконка. */
     description: String? = null,
     busy: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val c = Rvc.colors
+    val bg = if (accent) c.accent.copy(alpha = if (c.dark) 0.18f else 0.12f) else c.fill
     Row(
         modifier
             .clip(CircleShape)
-            .background(c.fill)
+            .background(bg)
+            .then(if (accent) Modifier.border(1.dp, c.accent.copy(alpha = if (c.dark) 0.35f else 0.25f), CircleShape) else Modifier)
             .then(if (onClick != null) Modifier.pressable(scale = 0.95f, onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
