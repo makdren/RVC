@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 REPO_SLUG = os.environ.get("GITHUB_REPOSITORY", "makdren/RVC")
-REPO_URL = "https://rvc.rowny.shop/fdroid/repo"
+REPO_URL = "https://rvcapp.com/fdroid/repo"
 PACKAGE_ID = "com.makdren.rvc"
 
 

@@ -90,7 +90,7 @@ In **SVG Library**, add an icon named `RVC` using the SVG below and select it in
 | Block | Description | Icon & color | Button (`type` · `link`) |
 | :-- | :-- | :-- | :-- |
 | Install RVC | Download the APK, copy it to your TV, and open it in a file manager. | `DownloadIcon`, `cyan` | **Download APK** (`external`, `ExternalLink`) → `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk` |
-| Add subscription | Connect phone and TV to the same network. Open "From phone via QR" on the TV, scan with RVC on your phone, and send. | `CloudDownload`, `cyan` | **Transfer a subscription** (`external`, `ExternalLink`) → `https://rvc.rowny.shop/en/guide/android-tv#transfer-a-subscription-from-your-phone` |
+| Add subscription | Connect phone and TV to the same network. Open "From phone via QR" on the TV, scan with RVC on your phone, and send. | `CloudDownload`, `cyan` | **Transfer a subscription** (`external`, `ExternalLink`) → `https://rvcapp.com/en/guide/android-tv#transfer-a-subscription-from-your-phone` |
 | Connect | Select a location with the remote, press Connect, and approve the VPN prompt. | `Check`, `teal` | — |
 
 ## 3. Device Limits, Headers & Verification {#headers}

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const repo = 'https://github.com/makdren/RVC'
-const site = 'https://rvc.rowny.shop'
+const site = 'https://rvcapp.com'
 
 export default defineConfig({
   title: 'RVC',

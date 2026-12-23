@@ -65,7 +65,7 @@ Gradle Wrapper скачает Gradle 9.9.2 и проверит SHA-256 дист�
 
 ### Windows
 
-Windows собирается из отдельного архива исходников. См. [инструкцию по сборке для Windows](https://rvc.rowny.shop/dev/build#windows).
+Windows собирается из отдельного архива исходников. См. [инструкцию по сборке для Windows](https://rvcapp.com/dev/build#windows).
 
 ## Лицензии
 

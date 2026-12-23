@@ -21,12 +21,12 @@ RVC проверяет новую версию в фоне при каждом �
 
 Если вы предпочитаете ставить и обновлять приложения через **F-Droid**, **Droid-ify** или **Neo Store**, подключите официальный репозиторий RVC — он обновляется автоматически при каждом релизе:
 
-- **Адрес репозитория:** `https://rvc.rowny.shop/fdroid/repo`
+- **Адрес репозитория:** `https://rvcapp.com/fdroid/repo`
 - **Отпечаток ключа репозитория (SHA-256):**
   ```text
   20:20:A9:21:9C:85:B0:AD:0E:A7:3B:09:9E:3A:8F:FC:59:22:26:F4:D8:DD:26:83:2D:D5:17:96:AA:CE:08:63
   ```
-- **Добавить в один клик с телефона:** <a href="fdroidrepos://rvc.rowny.shop/fdroid/repo?fingerprint=2020A9219C85B0AD0EA73B099E3A8FFC592226F4D8DD26832DD51796AACE0863">Открыть в F-Droid / Droid-ify / Neo Store</a>
+- **Добавить в один клик с телефона:** <a href="fdroidrepos://rvcapp.com/fdroid/repo?fingerprint=2020A9219C85B0AD0EA73B099E3A8FFC592226F4D8DD26832DD51796AACE0863">Открыть в F-Droid / Droid-ify / Neo Store</a>
 
 <p>
   <img src="/images/fdroid-qr.svg" width="180" alt="QR-код F-Droid репозитория RVC" style="border-radius: 12px; background: #fff; padding: 6px;">

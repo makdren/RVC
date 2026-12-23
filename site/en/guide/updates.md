@@ -21,12 +21,12 @@ A tampered or third-party APK cannot be installed. Subscriptions and settings ar
 
 If you prefer installing and updating apps via **F-Droid**, **Droid-ify**, or **Neo Store**, add the official RVC repository — it updates automatically with every release:
 
-- **Repository URL:** `https://rvc.rowny.shop/fdroid/repo`
+- **Repository URL:** `https://rvcapp.com/fdroid/repo`
 - **Repository signing key fingerprint (SHA-256):**
   ```text
   20:20:A9:21:9C:85:B0:AD:0E:A7:3B:09:9E:3A:8F:FC:59:22:26:F4:D8:DD:26:83:2D:D5:17:96:AA:CE:08:63
   ```
-- **One-tap add on your phone:** <a href="fdroidrepos://rvc.rowny.shop/fdroid/repo?fingerprint=2020A9219C85B0AD0EA73B099E3A8FFC592226F4D8DD26832DD51796AACE0863">Open in F-Droid / Droid-ify / Neo Store</a>
+- **One-tap add on your phone:** <a href="fdroidrepos://rvcapp.com/fdroid/repo?fingerprint=2020A9219C85B0AD0EA73B099E3A8FFC592226F4D8DD26832DD51796AACE0863">Open in F-Droid / Droid-ify / Neo Store</a>
 
 <p>
   <img src="/images/fdroid-qr.svg" width="180" alt="RVC F-Droid repository QR code" style="border-radius: 12px; background: #fff; padding: 6px;">
