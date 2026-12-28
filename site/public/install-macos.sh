@@ -80,8 +80,8 @@ is_yes() {
 }
 
 do_uninstall() {
-    pkill -x RVC 2>/dev/null || true
     local target="$DEST/RVC.app"
+    pkill -f "^$target/Contents/MacOS/RVC" 2>/dev/null || true
     if [ -d "$target" ]; then
         if [ -x "$LSREGISTER" ]; then
             "$LSREGISTER" -u "$target" >/dev/null 2>&1 || true
@@ -259,12 +259,12 @@ if [ -z "$MOUNT_POINT" ] || [ ! -d "$SRC_APP" ]; then
     exit 1
 fi
 
-pkill -x RVC 2>/dev/null || true
+TARGET="$DEST/RVC.app"
+pkill -f "^$TARGET/Contents/MacOS/RVC" 2>/dev/null || true
 if [ ! -d "$DEST" ]; then
     run_priv "$(dirname "$DEST")" mkdir -p "$DEST"
 fi
 
-TARGET="$DEST/RVC.app"
 run_priv "$DEST" rm -rf "$TARGET"
 run_priv "$DEST" /usr/bin/ditto "$SRC_APP" "$TARGET"
 run_priv "$TARGET" chmod +x "$TARGET/Contents/MacOS/RVC" "$TARGET/Contents/app/resources/rvc-core"
