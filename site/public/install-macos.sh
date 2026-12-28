@@ -97,6 +97,10 @@ do_uninstall() {
         echo "Удалено: /usr/local/bin/rvc"
     fi
     rm -f "$HOME/Library/LaunchAgents/com.makdren.rvc.plist"
+    if [ -f /Library/LaunchDaemons/com.makdren.rvc.helper.plist ] || [ -f /Library/PrivilegedHelperTools/com.makdren.rvc.core ]; then
+        run_priv /Library/LaunchDaemons launchctl bootout system/com.makdren.rvc.helper 2>/dev/null || true
+        run_priv /Library/LaunchDaemons rm -f /Library/LaunchDaemons/com.makdren.rvc.helper.plist /Library/PrivilegedHelperTools/com.makdren.rvc.core /var/run/com.makdren.rvc.helper.sock
+    fi
     if $PURGE; then
         rm -rf "$HOME/Library/Application Support/RVC"
         echo "Данные профиля удалены."
@@ -281,6 +285,14 @@ if [ -d "$TARGET/Contents/PlugIns/RVCWidget.appex" ] && [ -x /usr/bin/pluginkit 
     /usr/bin/pluginkit -a "$TARGET/Contents/PlugIns/RVCWidget.appex" >/dev/null 2>&1 || true
 fi
 /usr/bin/mdimport "$TARGET" >/dev/null 2>&1 || true
+
+if [ -f /Library/LaunchDaemons/com.makdren.rvc.helper.plist ] && [ -f "$TARGET/Contents/app/resources/rvc-core" ]; then
+    echo "== Обновление системной службы RVC..."
+    run_priv /Library/PrivilegedHelperTools cp "$TARGET/Contents/app/resources/rvc-core" /Library/PrivilegedHelperTools/com.makdren.rvc.core
+    run_priv /Library/PrivilegedHelperTools chown root:wheel /Library/PrivilegedHelperTools/com.makdren.rvc.core
+    run_priv /Library/PrivilegedHelperTools chmod 755 /Library/PrivilegedHelperTools/com.makdren.rvc.core
+    run_priv /Library/LaunchDaemons launchctl kickstart -k system/com.makdren.rvc.helper 2>/dev/null || true
+fi
 
 if $LINK_CLI; then
     if [ ! -d /usr/local/bin ]; then
