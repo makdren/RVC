@@ -31,6 +31,13 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
         </svg>
         {{ isEn ? 'Download for Android' : 'Скачать для Android' }}
       </a>
+      <a class="dl-button alt" href="#android-tv">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8 20h8M12 17v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        Android TV
+      </a>
       <a class="dl-button alt" href="#windows">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
           <path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" />
@@ -48,13 +55,6 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
           <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8s-1.6-.8-2.7-.7c-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1ZM14.4 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2Z" fill="currentColor" />
         </svg>
         macOS
-      </a>
-      <a class="dl-button alt" href="#android-tv">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
-          <path d="M8 20h8M12 17v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-        </svg>
-        Android TV
       </a>
     </div>
 
@@ -157,6 +157,19 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
 .dl-meta a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dl-button {
+    justify-content: center;
+  }
+  .dl-button:first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 767px) {

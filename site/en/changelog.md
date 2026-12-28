@@ -17,7 +17,7 @@ All versions and release files are available on [GitHub Releases](https://github
 
 *December 28, 2026 · macOS (Apple Silicon)*
 
-- **First macOS release:** Native RVC client for Apple Silicon Macs (M1–M4) with the familiar interface, smooth rendering, and fast startup.
+- **First macOS release:** Native RVC client for Apple Silicon Macs (M1–M5) with the familiar interface, smooth rendering, and fast startup.
 - **VPN & Proxy modes:** Route all Mac traffic through a system VPN with one-time Touch ID or password approval and automatic reconnect after sleep, or use Proxy mode without a password and with automatic network proxy setup.
 - **Easy install & background controls:** One-line Terminal install or DMG image, menu bar icon, `⌘` shortcuts, login autostart, built-in Veil, and verified in-app updates.
 

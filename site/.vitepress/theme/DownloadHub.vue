@@ -279,11 +279,19 @@ onUnmounted(() => {
 @media (max-width: 639px) {
   .dl-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     width: 100%;
   }
   .dl-tab {
     justify-content: center;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .dl-tab:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .dl-tab:nth-child(n + 3) {
+    grid-column: span 2;
   }
   .dl-panel {
     padding: 16px;

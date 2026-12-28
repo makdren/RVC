@@ -14,38 +14,7 @@ hero:
 
 ## Выберите устройство
 
-<div class="platform-grid">
-  <a class="platform-card" href="/guide/">
-    <span class="platform-label">Телефон и планшет</span>
-    <strong>Android</strong>
-    <span>Добавьте подписку по ссылке или отсканируйте QR-код.</span>
-    <span class="platform-link">Начало работы →</span>
-  </a>
-  <a class="platform-card" href="/guide/android-tv">
-    <span class="platform-label">Телевизор и приставка</span>
-    <strong>Android TV</strong>
-    <span>Управляйте с пульта и передавайте подписку с телефона.</span>
-    <span class="platform-link">Руководство для TV →</span>
-  </a>
-  <a class="platform-card" href="/guide/windows">
-    <span class="platform-label">Компьютер</span>
-    <strong>Windows</strong>
-    <span>Распакуйте архив и запустите RVC. Подходит для Windows 10 и 11 x64.</span>
-    <span class="platform-link">Руководство для Windows →</span>
-  </a>
-  <a class="platform-card" href="/guide/linux">
-    <span class="platform-label">Компьютер</span>
-    <strong>Linux</strong>
-    <span>Пакет .deb для Ubuntu/Debian или портативный архив для любого Linux.</span>
-    <span class="platform-link">Руководство для Linux →</span>
-  </a>
-  <a class="platform-card" href="/guide/macos">
-    <span class="platform-label">Компьютер</span>
-    <strong>macOS</strong>
-    <span>Образ .dmg для Apple Silicon (M1–M4) с utun VPN и значком в строке меню.</span>
-    <span class="platform-link">Руководство для macOS →</span>
-  </a>
-</div>
+<PlatformGrid />
 
 ## Почему RVC
 

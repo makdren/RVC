@@ -39,7 +39,7 @@ async function copyCmd() {
       <div class="dl-grid">
         <a v-if="release.dmg" class="dl-card recommended" :href="release.dmg.url">
           <span class="dl-title">{{ isEn ? 'DMG Image' : 'Образ DMG' }} <span class="dl-badge">Apple Silicon</span></span>
-          <span class="dl-hint">{{ isEn ? 'macOS 13+ (M1 / M2 / M3 / M4) — drag RVC to Applications' : 'macOS 13+ (M1 / M2 / M3 / M4) — перетащите RVC в «Программы»' }}</span>
+          <span class="dl-hint">{{ isEn ? 'macOS 13+ (M1–M5) — drag RVC to Applications' : 'macOS 13+ (M1–M5) — перетащите RVC в «Программы»' }}</span>
           <span class="dl-size">{{ formatSize(release.dmg.size, isEn) }}</span>
           <code v-if="release.dmg.sha256" class="dl-sha" :title="`SHA-256: ${release.dmg.sha256}`">SHA-256 {{ release.dmg.sha256.slice(0, 16) }}…</code>
         </a>

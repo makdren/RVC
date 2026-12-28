@@ -14,38 +14,7 @@ hero:
 
 ## Choose your device
 
-<div class="platform-grid">
-  <a class="platform-card" href="/en/guide/">
-    <span class="platform-label">Phone & tablet</span>
-    <strong>Android</strong>
-    <span>Add a subscription by link or scan a QR code.</span>
-    <span class="platform-link">Get started →</span>
-  </a>
-  <a class="platform-card" href="/en/guide/android-tv">
-    <span class="platform-label">TV & set-top box</span>
-    <strong>Android TV</strong>
-    <span>Navigate with a remote and send subscriptions from your phone.</span>
-    <span class="platform-link">TV guide →</span>
-  </a>
-  <a class="platform-card" href="/en/guide/windows">
-    <span class="platform-label">Desktop</span>
-    <strong>Windows</strong>
-    <span>Extract the archive and run RVC. Works on Windows 10 & 11 x64.</span>
-    <span class="platform-link">Windows guide →</span>
-  </a>
-  <a class="platform-card" href="/en/guide/linux">
-    <span class="platform-label">Desktop</span>
-    <strong>Linux</strong>
-    <span>DEB package for Ubuntu/Debian or portable archive for any distro.</span>
-    <span class="platform-link">Linux guide →</span>
-  </a>
-  <a class="platform-card" href="/en/guide/macos">
-    <span class="platform-label">Desktop</span>
-    <strong>macOS</strong>
-    <span>DMG image for Apple Silicon (M1–M4) with utun VPN and menu bar controls.</span>
-    <span class="platform-link">macOS guide →</span>
-  </a>
-</div>
+<PlatformGrid />
 
 ## Why RVC
 
