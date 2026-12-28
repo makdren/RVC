@@ -5,6 +5,7 @@ import DownloadList from './DownloadList.vue'
 import DownloadHub from './DownloadHub.vue'
 import FeatureBento from './FeatureBento.vue'
 import HeroDownload from './HeroDownload.vue'
+import PlatformGrid from './PlatformGrid.vue'
 import WindowsDownload from './WindowsDownload.vue'
 import LinuxDownload from './LinuxDownload.vue'
 import MacosDownload from './MacosDownload.vue'
@@ -21,6 +22,7 @@ export default {
     }),
   enhanceApp({ app }) {
     app.component('DownloadList', DownloadList)
+    app.component('PlatformGrid', PlatformGrid)
     app.component('DownloadHub', DownloadHub)
     app.component('FeatureBento', FeatureBento)
     app.component('WindowsDownload', WindowsDownload)
