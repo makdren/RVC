@@ -6,6 +6,8 @@ outline: [2, 3]
 
 Native RVC desktop client for **macOS 13+** (**Apple Silicon**: M1–M5) featuring Metal rendering, a menu bar status item, built-in Veil (`VWP/1`), and SHA-256 verified updates.
 
+<p><img src="/images/macos-home.jpg" alt="RVC for macOS main window (demo data)" style="border-radius:12px"></p>
+
 <MacosDownload />
 
 ## Quick One-Line Install
@@ -55,12 +57,18 @@ To uninstall: `./desktop/macos/install.sh --uninstall` (add `--purge` to also re
 - **VPN (TUN)** — routes all Mac traffic through a system `utun` interface with DNS isolation via `scutil` (`State:/Network/Service/com.makdren.rvc/DNS`) and per-app process routing. On connect, macOS prompts once for your password or Touch ID; the elevated `rvc-core` session stays alive until you quit RVC, so switching servers does not prompt again.
 - **Proxy** — starts local SOCKS5 (`10808`) and HTTP (`10809`) listeners without admin privileges. When **System Proxy** is enabled, RVC configures HTTP/HTTPS proxy settings on your active macOS network service and restores previous settings on disconnect.
 
+<p><img src="/images/macos-locations.jpg" alt="Locations and ping in RVC for macOS (demo data)" style="border-radius:12px"></p>
+
 ## Menu Bar, Shortcuts & Autostart
+
+<p><img src="/images/macos-tray.jpg" alt="RVC menu bar popover on macOS (demo data)" width="300" style="border-radius:12px"></p>
 
 - Closing the window (or pressing `⌘W` / `Esc`) hides RVC to the macOS menu bar without dropping the VPN. Quit cleanly via the menu bar popover or `⌘Q` to tear down `utun` and DNS immediately.
 - Shortcuts: `⌘Enter` toggle connection, `⌘1…4` and `⌘,` switch tabs/settings, `⌘F` search locations, `⌘R` update subscriptions, `⌘P` ping all locations, `⌘V` import link from clipboard.
 - Login autostart is configured under *Settings → Startup & Tray* and writes `~/Library/LaunchAgents/com.makdren.rvc.plist`.
 - When your Mac wakes from sleep (`SystemSleepListener`), an active VPN tunnel reconnects automatically.
+
+<p><img src="/images/macos-settings.jpg" alt="RVC for macOS settings (demo data)" style="border-radius:12px"></p>
 
 ## Data Storage & Updates {#updates}
 

@@ -95,6 +95,11 @@ curl -fsSL https://rvcapp.com/install-macos.sh | bash
 
 Либо скачайте `.dmg` со [страницы релизов macOS](https://github.com/makdren/RVC/releases?q=macos&expanded=true) и перетащите `RVC.app` в «Программы». Режим VPN с однократным запросом Touch ID или пароля, режим прокси с автонастройкой сети без прав администратора, значок в строке меню, `⌘`-сочетания и автообновление со сверкой SHA-256. [Руководство для macOS](https://rvcapp.com/guide/macos).
 
+<p align="center">
+  <img src="docs/images/macos-home.jpg" width="540" alt="RVC для macOS — главный экран (демо-данные)">
+  <img src="docs/images/macos-tray.jpg" width="190" alt="RVC для macOS — меню в строке меню (демо-данные)">
+</p>
+
 ## Проверка подписи, исходный код и FOSS
 
 - **Package ID:** `com.makdren.rvc`
