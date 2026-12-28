@@ -83,6 +83,9 @@ do_uninstall() {
     local target="$DEST/RVC.app"
     pkill -f "^$target/Contents/MacOS/RVC" 2>/dev/null || true
     if [ -d "$target" ]; then
+        if [ -d "$target/Contents/PlugIns/RVCWidget.appex" ] && [ -x /usr/bin/pluginkit ]; then
+            /usr/bin/pluginkit -r "$target/Contents/PlugIns/RVCWidget.appex" >/dev/null 2>&1 || true
+        fi
         if [ -x "$LSREGISTER" ]; then
             "$LSREGISTER" -u "$target" >/dev/null 2>&1 || true
         fi
@@ -273,6 +276,9 @@ run_priv "$TARGET" touch "$TARGET"
 
 if [ -x "$LSREGISTER" ]; then
     "$LSREGISTER" -f "$TARGET" >/dev/null 2>&1 || true
+fi
+if [ -d "$TARGET/Contents/PlugIns/RVCWidget.appex" ] && [ -x /usr/bin/pluginkit ]; then
+    /usr/bin/pluginkit -a "$TARGET/Contents/PlugIns/RVCWidget.appex" >/dev/null 2>&1 || true
 fi
 /usr/bin/mdimport "$TARGET" >/dev/null 2>&1 || true
 
