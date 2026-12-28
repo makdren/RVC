@@ -5,7 +5,7 @@
 <h1 align="center">RVC</h1>
 
 <p align="center">
-  Быстрый open-source VPN-клиент для <b>Android</b>, <b>Android TV</b>, <b>Windows</b> и <b>Linux</b> — одна кнопка, подписка провайдера и ничего лишнего.<br>
+  Быстрый open-source VPN-клиент для <b>Android</b>, <b>Android TV</b>, <b>Windows</b>, <b>Linux</b> и <b>macOS</b> — одна кнопка, подписка провайдера и ничего лишнего.<br>
   Поддерживает <a href="https://docs.rw">Remnawave</a>, <b>Xray-core</b>, <b>xray-rust</b> и <b>AmneziaWG</b>. Без телеметрии и Google-сервисов.
 </p>
 
@@ -21,6 +21,7 @@
   <img alt="Android 8.0+ / TV" src="https://img.shields.io/badge/Android-8.0%2B%20%7C%20TV-0FA968?style=flat-square&logo=android&logoColor=white">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square">
   <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624?style=flat-square&logo=linux&logoColor=black">
+  <img alt="macOS Apple Silicon" src="https://img.shields.io/badge/macOS-13%2B%20%7C%20Apple%20Silicon-000000?style=flat-square&logo=apple&logoColor=white">
   <a href="#f-droid-репозиторий"><img alt="F-Droid repo" src="https://img.shields.io/badge/F--Droid-rvcapp.com-1976D2?style=flat-square&logo=f-droid&logoColor=white"></a>
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0-24292f?style=flat-square"></a>
 </p>
@@ -83,6 +84,16 @@
 ### Linux (x64)
 
 Для Ubuntu, Debian и Linux Mint скачайте `.deb` со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true) и установите через `sudo apt install ./rvc_*.deb` (права на VPN выдаются автоматически). Для других дистрибутивов используйте портативный архив `.tar.gz` и скрипт `./install.sh --system`. [Подробная инструкция для Linux](https://rvcapp.com/guide/linux).
+
+### macOS (Apple Silicon)
+
+**Быстрая установка одной командой в Терминале** (скачивает последний релиз, проверяет SHA-256, ставит в `/Applications` и сразу снимает карантин Gatekeeper):
+
+```sh
+curl -fsSL https://rvcapp.com/install-macos.sh | bash
+```
+
+Либо скачайте `.dmg` со [страницы релизов macOS](https://github.com/makdren/RVC/releases?q=macos&expanded=true) и перетащите `RVC.app` в «Программы». Режим VPN с однократным запросом Touch ID или пароля, режим прокси с автонастройкой сети без прав администратора, значок в строке меню, `⌘`-сочетания и автообновление со сверкой SHA-256. [Руководство для macOS](https://rvcapp.com/guide/macos).
 
 ## Проверка подписи, исходный код и FOSS
 

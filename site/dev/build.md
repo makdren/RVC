@@ -14,7 +14,7 @@
 ```sh
 ./scripts/fetch-natives.sh   # собирает Xray и AmneziaWG из зафиксированных исходников, проверяет и урезает геобазы
 ./scripts/build-rust.sh      # librvcnet.so (сеть и Veil) для четырёх ABI
-./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.6
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.7
 ```
 
 APK появятся в `app/build/outputs/apk/release/`. Будут отдельные файлы для каждой архитектуры и универсальный APK. В Windows вместо `./gradlew` можно вызвать `.\gradlew.bat`. В PowerShell берите целиком в кавычки аргументы с версией, например `"-PrvcVersion=1.3.6"`.
@@ -99,6 +99,18 @@ RVC_VERSION=1.2.5 ./desktop/linux/build-linux.sh amd64
 ```
 
 В `dist/` появятся `rvc_1.2.5_amd64.deb` и `RVC-linux-1.2.5-amd64-portable.tar.gz`. Для автоматической сборки и публикации тега `linux-vX.Y.Z` в репозитории настроен GitHub Actions workflow `.github/workflows/build-linux.yml`.
+
+## macOS {#macos}
+
+На macOS (Apple Silicon) с установленными Xcode Command Line Tools, JDK 21, Go 1.27, Rust (`aarch64-apple-darwin`) и Python 3.11+ сборка выполняется одной командой:
+
+```sh
+chmod +x desktop/macos/build-macos.sh
+RVC_VERSION=1.2.5 ./desktop/macos/build-macos.sh arm64
+python3 scripts/make-macos-update.py 1.2.5 dist makdren/RVC notes-macos.txt
+```
+
+Скрипт соберёт `rvc-core`, `librvcnet.dylib`, `RVC.app` с архивом AppCDS (`rvc.jsa`) и стилизованный DMG-образ `dist/RVC-macos-1.2.5-arm64.dmg`. Для автоматической сборки в GitHub Actions настроен workflow `.github/workflows/build-macos.yml`.
 
 ## Этот сайт
 

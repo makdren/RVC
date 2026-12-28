@@ -23,7 +23,7 @@ import app.rvc.ui.theme.RvcType
 @Composable
 fun RvcActionButton(
     text: String, modifier: Modifier = Modifier, primary: Boolean = true,
-    accent: Boolean = false, enabled: Boolean = true, danger: Boolean = false, maxLines: Int = 2, onClick: () -> Unit,
+    enabled: Boolean = true, danger: Boolean = false, accent: Boolean = false, maxLines: Int = 2, onClick: () -> Unit,
 ) {
     val c = Rvc.colors
     val tv = LocalTvInterface.current
@@ -33,8 +33,12 @@ fun RvcActionButton(
     Button(
         onClick, modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
             .then(
-                if (tv) Modifier.tvFocusRing(focused && enabled, shape)
-                else if (focused) Modifier.border(BorderStroke(3.dp, c.accent), shape)
+                if (tv) {
+                    if (focused && enabled) Modifier.tvFocusRing(true, shape)
+                    else if (tinted && enabled) Modifier.border(BorderStroke(1.dp, c.accent.copy(alpha = if (c.dark) 0.35f else 0.25f)), shape)
+                    else Modifier
+                }
+                else if (focused && enabled) Modifier.border(BorderStroke(3.dp, c.accent), shape)
                 else if (tinted && enabled) Modifier.border(BorderStroke(1.dp, c.accent.copy(alpha = if (c.dark) 0.35f else 0.25f)), shape)
                 else Modifier,
             ),

@@ -4,8 +4,9 @@ import { useData } from 'vitepress'
 import DownloadList from './DownloadList.vue'
 import WindowsDownload from './WindowsDownload.vue'
 import LinuxDownload from './LinuxDownload.vue'
+import MacosDownload from './MacosDownload.vue'
 
-type TabId = 'android' | 'tv' | 'windows' | 'linux'
+type TabId = 'android' | 'tv' | 'windows' | 'linux' | 'macos'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -48,6 +49,15 @@ const tabs = computed(() => [
     guide: isEn.value ? '/en/guide/linux' : '/guide/linux',
     guideLabel: isEn.value ? 'Linux guide' : 'Руководство Linux',
   },
+  {
+    id: 'macos' as TabId,
+    label: 'macOS',
+    hint: isEn.value
+      ? 'DMG image for macOS 13+ (Apple Silicon) — drag RVC to Applications.'
+      : 'Образ DMG для macOS 13+ (Apple Silicon) — перетащите RVC в «Программы».',
+    guide: isEn.value ? '/en/guide/macos' : '/guide/macos',
+    guideLabel: isEn.value ? 'macOS guide' : 'Руководство macOS',
+  },
 ])
 
 const currentTab = computed(() => tabs.value.find((t) => t.id === active.value) ?? tabs.value[0])
@@ -63,6 +73,9 @@ function tabFromHash(hash: string): TabId | null {
       return 'windows'
     case '#linux':
       return 'linux'
+    case '#macos':
+    case '#mac':
+      return 'macos'
     default:
       return null
   }
@@ -87,6 +100,7 @@ onMounted(() => {
   } else {
     const ua = navigator.userAgent.toLowerCase()
     if (ua.includes('windows')) active.value = 'windows'
+    else if (ua.includes('macintosh') || ua.includes('mac os x')) active.value = 'macos'
     else if (ua.includes('android')) active.value = 'android'
     else if (ua.includes('linux')) active.value = 'linux'
   }
@@ -104,6 +118,7 @@ onUnmounted(() => {
     <span id="android-tv" class="dl-anchor" />
     <span id="windows" class="dl-anchor" />
     <span id="linux" class="dl-anchor" />
+    <span id="macos" class="dl-anchor" />
 
     <div class="dl-tabs" role="tablist" :aria-label="isEn ? 'Choose platform' : 'Выбор платформы'">
       <button
@@ -126,8 +141,11 @@ onUnmounted(() => {
         <svg v-else-if="tab.id === 'windows'" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
           <path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" />
         </svg>
-        <svg v-else viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <svg v-else-if="tab.id === 'linux'" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <path d="M5 17h14M7 7h10a2 2 0 0 1 2 2v6H5V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8s-1.6-.8-2.7-.7c-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1ZM14.4 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2Z" fill="currentColor" />
         </svg>
         <span>{{ tab.label }}</span>
       </button>
@@ -143,7 +161,8 @@ onUnmounted(() => {
           <DownloadList v-if="active === 'android'" />
           <DownloadList v-else-if="active === 'tv'" abi="universal" />
           <WindowsDownload v-else-if="active === 'windows'" />
-          <LinuxDownload v-else />
+          <LinuxDownload v-else-if="active === 'linux'" />
+          <MacosDownload v-else />
         </div>
       </Transition>
     </div>

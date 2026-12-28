@@ -1,6 +1,6 @@
 ---
 layout: home
-description: Скачайте RVC для Android, Android TV, Windows или Linux. Пошаговые инструкции по установке, добавлению подписки и подключению.
+description: Скачайте RVC для Android, Android TV, Windows, Linux или macOS. Пошаговые инструкции по установке, добавлению подписки и подключению.
 
 hero:
   text: Подключите свой VPN
@@ -38,6 +38,12 @@ hero:
     <strong>Linux</strong>
     <span>Пакет .deb для Ubuntu/Debian или портативный архив для любого Linux.</span>
     <span class="platform-link">Руководство для Linux →</span>
+  </a>
+  <a class="platform-card" href="/guide/macos">
+    <span class="platform-label">Компьютер</span>
+    <strong>macOS</strong>
+    <span>Образ .dmg для Apple Silicon (M1–M4) с utun VPN и значком в строке меню.</span>
+    <span class="platform-link">Руководство для macOS →</span>
   </a>
 </div>
 

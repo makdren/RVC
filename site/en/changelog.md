@@ -6,7 +6,22 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
-## 1.3.6 <Badge type="tip" text="latest" /> {#v1-3-6}
+## 1.3.7 <Badge type="tip" text="latest" /> {#v1-3-7}
+
+*December 28, 2026 · Android & Android TV*
+
+- **Dialog buttons:** Fixed an issue where dialog buttons (Cancel, Add, Send, etc.) appeared disabled on Android and Android TV; preserved focus and accent highlights on Android TV.
+- **Subscription sharing:** Added a Mac icon when sharing subscriptions between devices.
+
+## macOS 1.2.5 <Badge type="info" text="macOS" /> {#macos-1-2-5}
+
+*December 28, 2026 · macOS (Apple Silicon)*
+
+- **First macOS release:** Native RVC client for Apple Silicon Macs (M1–M4) with the familiar interface, smooth rendering, and fast startup.
+- **VPN & Proxy modes:** Route all Mac traffic through a system VPN with one-time Touch ID or password approval and automatic reconnect after sleep, or use Proxy mode without a password and with automatic network proxy setup.
+- **Easy install & background controls:** One-line Terminal install or DMG image, menu bar icon, `⌘` shortcuts, login autostart, built-in Veil, and verified in-app updates.
+
+## 1.3.6 {#v1-3-6}
 
 *December 23, 2026 · Android & Android TV*
 

@@ -1,0 +1,93 @@
+name: Build macOS RVC
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Release tag with RVC-windows-<version>-source.zip'
+        required: true
+        default: 'windows-v1.2.5'
+      version:
+        description: 'Desktop version (e.g. 1.2.5)'
+        required: true
+        default: '1.2.5'
+      publish_release:
+        description: 'Publish GitHub release macos-v<version>'
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Download and unpack source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/rvc-src
+          gh release download "${{ inputs.source_tag }}" --repo "$GITHUB_REPOSITORY" \
+            --pattern "RVC-windows-${{ inputs.version }}-source.zip" --dir /tmp/rvc-src
+          unzip -q "/tmp/rvc-src/RVC-windows-${{ inputs.version }}-source.zip" -d /tmp/rvc-src
+          mv "/tmp/rvc-src/RVC-windows-${{ inputs.version }}" /tmp/rvc-work
+
+      - name: Build macOS DMG (arm64) & update manifest
+        working-directory: /tmp/rvc-work
+        run: |
+          chmod +x gradlew desktop/macos/build-macos.sh desktop/macos/build-cds-macos.sh desktop/macos/make-dmg.sh desktop/macos/install.sh
+          RVC_SKIP_CDS=1 RVC_VERSION="${{ inputs.version }}" ./desktop/macos/build-macos.sh arm64
+          cat > /tmp/rvc-macos-notes.md <<'EOF'
+          ### Первая версия для macOS (Apple Silicon)
+          - Нативный клиент RVC для Mac на Apple Silicon (M1–M4) с привычным интерфейсом, плавной отрисовкой и быстрым запуском.
+          - Режим VPN с однократным подтверждением по Touch ID или паролю и автопереподключением после сна, а также режим прокси без запроса пароля.
+          - Удобная установка одной командой в Терминале или из образа DMG, значок в строке меню, сочетания с `⌘`, встроенный Veil и проверенные обновления внутри приложения.
+          EOF
+          python3 scripts/make-macos-update.py "${{ inputs.version }}" dist "$GITHUB_REPOSITORY" /tmp/rvc-macos-notes.md
+
+      - name: Run Gradle & Rust tests
+        working-directory: /tmp/rvc-work
+        run: |
+          ( cd rust/rvcnet && cargo test --locked )
+          ./gradlew :shared:desktopTest :desktop:test --no-daemon
+          printf '{"id":1,"cmd":"version"}\n' | RVC_ASSETS=desktop/resources/macos ./desktop/resources/macos/rvc-core | grep -q '"ok":true'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rvc-macos-arm64
+          path: |
+            /tmp/rvc-work/dist/RVC-macos-*-arm64.dmg
+            /tmp/rvc-work/dist/update-macos.json
+            /tmp/rvc-work/dist/SHA256SUMS
+
+      - name: Publish macOS GitHub release
+        if: ${{ inputs.publish_release }}
+        working-directory: /tmp/rvc-work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="macos-v${{ inputs.version }}"
+          FILES=(
+            "dist/RVC-macos-${{ inputs.version }}-arm64.dmg"
+            "dist/update-macos.json"
+            "dist/SHA256SUMS"
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "RVC macOS ${{ inputs.version }}" --notes-file /tmp/rvc-macos-notes.md --latest=false
+          else
+            gh release create "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --target "${{ github.sha }}" --title "RVC macOS ${{ inputs.version }}" --notes-file /tmp/rvc-macos-notes.md --latest=false
+          fi

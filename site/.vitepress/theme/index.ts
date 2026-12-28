@@ -7,6 +7,7 @@ import FeatureBento from './FeatureBento.vue'
 import HeroDownload from './HeroDownload.vue'
 import WindowsDownload from './WindowsDownload.vue'
 import LinuxDownload from './LinuxDownload.vue'
+import MacosDownload from './MacosDownload.vue'
 import ReadingProgress from './ReadingProgress.vue'
 // Для мгновенного отката на прежнее оформление замените './custom.css' на './custom-legacy.css'.
 import './custom.css'
@@ -24,5 +25,6 @@ export default {
     app.component('FeatureBento', FeatureBento)
     app.component('WindowsDownload', WindowsDownload)
     app.component('LinuxDownload', LinuxDownload)
+    app.component('MacosDownload', MacosDownload)
   },
 } satisfies Theme

@@ -17,9 +17,9 @@ export default defineConfig({
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap' }],
     ['meta', { name: 'yandex-verification', content: '3691c7dbe36409ee' }],
-    ['meta', { property: 'og:title', content: 'RVC — VPN client for Android, TV, Windows & Linux' }],
+    ['meta', { property: 'og:title', content: 'RVC — VPN client for Android, TV, Windows, Linux & macOS' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:description', content: 'Fast open-source VPN client for Android, Android TV, Windows, and Linux: Xray-core, xray-rust, AmneziaWG, Veil, and Remnawave subscriptions.' }],
+    ['meta', { property: 'og:description', content: 'Fast open-source VPN client for Android, Android TV, Windows, Linux, and macOS: Xray-core, xray-rust, AmneziaWG, Veil, and Remnawave subscriptions.' }],
   ],
   // Canonical URL matches sitemap.xml (no .html or index).
   transformPageData(pageData) {
@@ -35,7 +35,7 @@ export default defineConfig({
     root: {
       label: 'Русский',
       lang: 'ru-RU',
-      description: 'VPN-клиент для Android, Android TV, Windows и Linux: подписки Remnawave, Xray-core, xray-rust, AmneziaWG, Veil.',
+      description: 'VPN-клиент для Android, Android TV, Windows, Linux и macOS: подписки Remnawave, Xray-core, xray-rust, AmneziaWG, Veil.',
       themeConfig: {
         nav: [
           { text: 'Документация', link: '/guide/', activeMatch: '/guide/' },
@@ -53,6 +53,7 @@ export default defineConfig({
                 { text: 'Android TV', link: '/guide/android-tv' },
                 { text: 'Windows', link: '/guide/windows' },
                 { text: 'Linux', link: '/guide/linux' },
+                { text: 'macOS', link: '/guide/macos' },
               ],
             },
             {
@@ -79,6 +80,7 @@ export default defineConfig({
                 { text: 'Android TV', link: '/guide/android-tv' },
                 { text: 'Windows', link: '/guide/windows' },
                 { text: 'Linux', link: '/guide/linux' },
+                { text: 'macOS', link: '/guide/macos' },
               ],
             },
             {
@@ -151,7 +153,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       link: '/en/',
-      description: 'Open-source VPN client for Android, Android TV, Windows, and Linux: Remnawave subscriptions, Xray-core, xray-rust, AmneziaWG, Veil.',
+      description: 'Open-source VPN client for Android, Android TV, Windows, Linux, and macOS: Remnawave subscriptions, Xray-core, xray-rust, AmneziaWG, Veil.',
       themeConfig: {
         nav: [
           { text: 'Docs', link: '/en/guide/', activeMatch: '/en/guide/' },
@@ -169,6 +171,7 @@ export default defineConfig({
                 { text: 'Android TV', link: '/en/guide/android-tv' },
                 { text: 'Windows', link: '/en/guide/windows' },
                 { text: 'Linux', link: '/en/guide/linux' },
+                { text: 'macOS', link: '/en/guide/macos' },
               ],
             },
             {
@@ -195,6 +198,7 @@ export default defineConfig({
                 { text: 'Android TV', link: '/en/guide/android-tv' },
                 { text: 'Windows', link: '/en/guide/windows' },
                 { text: 'Linux', link: '/en/guide/linux' },
+                { text: 'macOS', link: '/en/guide/macos' },
               ],
             },
             {

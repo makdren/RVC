@@ -130,7 +130,15 @@ private fun DialogActions(confirm: DialogAction?, dismiss: DialogAction?) {
 
 @Composable
 private fun DialogButton(action: DialogAction, primary: Boolean, modifier: Modifier, maxLines: Int = 2) {
-    RvcActionButton(action.label, modifier, primary, action.enabled, action.danger, maxLines = maxLines, onClick = action.onClick)
+    RvcActionButton(
+        text = action.label,
+        modifier = modifier,
+        primary = primary,
+        enabled = action.enabled,
+        danger = action.danger,
+        maxLines = maxLines,
+        onClick = action.onClick,
+    )
 }
 
 /** Поле ввода в стиле приложения: заливка вместо рамки Material, как у поиска. */

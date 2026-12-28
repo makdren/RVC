@@ -26,7 +26,7 @@ const items = computed(() =>
         {
           id: 'devices',
           title: 'Phone, TV & Desktop in sync',
-          desc: 'One subscription link across Android, Android TV (with QR transfer), Windows Portable, and Linux (.deb / .tar.gz).',
+          desc: 'One subscription link across Android, Android TV (with QR transfer), Windows Portable, Linux (.deb / .tar.gz), and macOS.',
         },
       ]
     : [
@@ -48,7 +48,7 @@ const items = computed(() =>
         {
           id: 'devices',
           title: 'Телефон, телевизор и ПК',
-          desc: 'Единая подписка для Android, Android TV (передача по QR с телефона), Windows Portable и Linux (.deb / .tar.gz).',
+          desc: 'Единая подписка для Android, Android TV (передача по QR с телефона), Windows Portable, Linux (.deb / .tar.gz) и macOS.',
         },
       ],
 )

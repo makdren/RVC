@@ -59,6 +59,17 @@ When minimized to the tray, the window is destroyed completely and traffic count
 | Storage | JSON encrypted with AES-256-GCM. Profile lives in `~/.local/share/rvc` (or `data/` in portable mode) |
 | System proxy | GNOME `gsettings` (previous proxy settings are restored on disconnect) |
 
+## macOS {#macos}
+
+| Component | Technology |
+| :-- | :-- |
+| UI | Kotlin, Compose Multiplatform (Desktop) with Metal rendering, common `shared` module, and AppCDS (`rvc.jsa`) for faster cold startup |
+| Core | `rvc-core` (Xray-core as a Go library). In VPN mode it launches once with administrator privileges (`osascript`) over a private `0600` Unix domain socket and monitors parent exit with `kqueue` (`EVFILT_PROC` + `NOTE_EXIT`) so it never lingers if the GUI exits |
+| TUN & DNS | System `utun` (`tun_darwin.go`, gateway `10.33.0.1/30`, local IP `10.33.0.2`), `scutil` DNS (`State:/Network/Service/com.makdren.rvc/DNS`), wake-from-sleep reconnect via `java.awt.desktop.SystemSleepListener`, and `reduceMotion` / Low Power Mode checks |
+| Networking & Veil | `librvcnet.dylib` — shared Rust module (networking, `IP_BOUND_IF`/`IPV6_BOUND_IF` physical interface binding, and built-in Veil `VWP/1`) via JNA |
+| Storage | JSON encrypted with AES-256-GCM bound to `IOPlatformUUID` (`~/Library/Application Support/RVC`) |
+| System proxy | `scutil` + `networksetup` on the active physical network service (HTTP/HTTPS proxy and bypass domains restored on disconnect) |
+
 ## Power efficiency
 
 - Most screens do not redraw while idle. Animated backgrounds and indicators update only while visible.

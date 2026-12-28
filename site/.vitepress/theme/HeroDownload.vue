@@ -4,6 +4,7 @@ import { useData } from 'vitepress'
 import { RELEASES_URL, formatSize, useLatestRelease } from './release'
 import { data as windows } from './windows.data'
 import { data as linux } from './linux.data'
+import { data as macos } from './macos.data'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
@@ -42,6 +43,12 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
         </svg>
         Linux
       </a>
+      <a class="dl-button alt" href="#macos">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M16.5 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8s-1.6-.8-2.7-.7c-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.8-2.2-3.1ZM14.4 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2Z" fill="currentColor" />
+        </svg>
+        macOS
+      </a>
       <a class="dl-button alt" href="#android-tv">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -55,6 +62,7 @@ const main = computed(() => release.value?.apks.find((a) => a.abi === 'arm64-v8a
       <template v-if="main">Android {{ release!.version }} ({{ formatSize(main.size, isEn) }}) · </template>
       <template v-if="windows">Windows {{ windows.version }} · </template>
       <template v-if="linux">Linux {{ linux.version }} · </template>
+      <template v-if="macos">macOS {{ macos.version }} · </template>
       <a href="#download">{{ isEn ? 'all builds & checksums' : 'все сборки и SHA-256' }}</a>
     </p>
   </div>

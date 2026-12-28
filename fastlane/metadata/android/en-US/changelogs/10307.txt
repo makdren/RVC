@@ -1,0 +1,2 @@
+- Dialog buttons: Fixed an issue where dialog buttons (Cancel, Add, Send, etc.) appeared disabled on Android and Android TV; preserved focus and accent highlights on Android TV.
+- Subscription sharing: Added a Mac icon when sharing subscriptions between devices.

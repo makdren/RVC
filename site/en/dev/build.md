@@ -14,7 +14,7 @@ Download the source archive for the target version from the [GitHub releases pag
 ```sh
 ./scripts/fetch-natives.sh   # builds Xray and AmneziaWG from pinned sources, verifies and trims geodatabases
 ./scripts/build-rust.sh      # librvcnet.so (networking & Veil) for four ABIs
-./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.4
+./gradlew :app:testDebugUnitTest :app:assembleRelease -PrvcVersion=1.3.7
 ```
 
 APKs are output to `app/build/outputs/apk/release/`, producing per-architecture builds and a universal APK. On Windows, use `.\gradlew.bat` instead of `./gradlew`. In PowerShell, quote version arguments in full, e.g. `"-PrvcVersion=1.3.4"`.
@@ -99,6 +99,18 @@ RVC_VERSION=1.2.3 ./desktop/linux/build-linux.sh amd64
 ```
 
 This outputs `rvc_1.2.3_amd64.deb` and `RVC-linux-1.2.3-amd64-portable.tar.gz` into `dist/`. Automated CI builds and `linux-vX.Y.Z` releases are handled by `.github/workflows/build-linux.yml`.
+
+## macOS {#macos}
+
+On macOS (Apple Silicon) with Xcode Command Line Tools, JDK 21, Go 1.27, Rust (`aarch64-apple-darwin`), and Python 3.11+, run:
+
+```sh
+chmod +x desktop/macos/build-macos.sh
+RVC_VERSION=1.2.5 ./desktop/macos/build-macos.sh arm64
+python3 scripts/make-macos-update.py 1.2.5 dist makdren/RVC notes-macos.txt
+```
+
+This builds `rvc-core`, `librvcnet.dylib`, `RVC.app` with an AppCDS archive (`rvc.jsa`), and `dist/RVC-macos-1.2.5-arm64.dmg`. Automated CI builds and `macos-vX.Y.Z` releases are handled by `.github/workflows/build-macos.yml`.
 
 ## This site
 

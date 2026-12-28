@@ -682,7 +682,7 @@ fun TvSendDialog(
                                 val selected = selectedPeer?.id == peer.id
                                 val icon = when (peer.platform) {
                                     "tv" -> Icons.Rounded.Tv
-                                    "windows", "linux" -> Icons.Rounded.Computer
+                                    "windows", "linux", "macos" -> Icons.Rounded.Computer
                                     else -> Icons.Rounded.Smartphone
                                 }
                                 Row(

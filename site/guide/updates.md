@@ -53,10 +53,15 @@ RVC для Windows проверяет обновления при запуске
 
 Обновления для Linux публикуются в релизах `linux-vX.Y.Z`. При установке из `.deb` достаточно скачать новый пакет и выполнить `sudo apt install ./rvc_<версия>_amd64.deb`; при портативной установке — распаковать новый `.tar.gz` и повторить `./install.sh --system`. Подробнее — в [RVC для Linux](/guide/linux).
 
+## macOS {#macos}
+
+RVC для macOS проверяет обновления в релизах `macos-vX.Y.Z` (`update-macos.json`). Новая версия скачивается после проверки размера и SHA-256, затем кнопка **«Открыть образ DMG»** монтирует образ, чтобы перетащить `RVC.app` в «Программы». Подробнее — в [RVC для macOS](/guide/macos#updates).
+
 ## Прямые ссылки {#direct-links}
 
 - **Android и Android TV (универсальный APK):** `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk`
 - **Windows (портативный ZIP):** `https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip`
 - **Linux (`.deb` и `.tar.gz`):** [релизы linux-v…](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
+- **macOS (`.dmg` Apple Silicon):** [релизы macos-v…](https://github.com/makdren/RVC/releases?q=macos&expanded=true)
 
 Что изменилось в каждой версии — на странице [История изменений](/changelog). Все версии и исходный код — в [релизах на GitHub](https://github.com/makdren/RVC/releases).

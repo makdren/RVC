@@ -1,6 +1,6 @@
 ---
 layout: home
-description: Download RVC for Android, Android TV, Windows, or Linux. Step-by-step guides for installation, adding a provider subscription, and connecting.
+description: Download RVC for Android, Android TV, Windows, Linux, or macOS. Step-by-step guides for installation, adding a provider subscription, and connecting.
 
 hero:
   text: Connect your VPN
@@ -38,6 +38,12 @@ hero:
     <strong>Linux</strong>
     <span>DEB package for Ubuntu/Debian or portable archive for any distro.</span>
     <span class="platform-link">Linux guide →</span>
+  </a>
+  <a class="platform-card" href="/en/guide/macos">
+    <span class="platform-label">Desktop</span>
+    <strong>macOS</strong>
+    <span>DMG image for Apple Silicon (M1–M4) with utun VPN and menu bar controls.</span>
+    <span class="platform-link">macOS guide →</span>
   </a>
 </div>
 
