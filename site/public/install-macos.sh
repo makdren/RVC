@@ -8,6 +8,8 @@ set -euo pipefail
 #   --dest <dir>      Папка установки (по умолчанию /Applications)
 #   --version <x.y.z> Установить конкретную версию (по умолчанию последняя)
 #   --cli             Создать симлинк /usr/local/bin/rvc
+#   --update, --force, -y
+#                     Обновить/переустановить без интерактивного меню
 #   --uninstall       Удалить RVC.app, симлинк и автозапуск
 #   --purge           Вместе с --uninstall удалить профиль и подписки
 #   -h, --help        Показать справку
@@ -18,16 +20,20 @@ REQ_VERSION=""
 LINK_CLI=false
 UNINSTALL=false
 PURGE=false
+FORCE=false
+
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --dest) DEST="${2:?Укажите путь после --dest}"; shift 2 ;;
         --version) REQ_VERSION="${2:?Укажите версию после --version}"; shift 2 ;;
         --cli) LINK_CLI=true; shift ;;
+        --update|--force|-y) FORCE=true; shift ;;
         --uninstall) UNINSTALL=true; shift ;;
         --purge) PURGE=true; shift ;;
         -h|--help)
-            sed -n '4,13p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -49,12 +55,39 @@ run_priv() {
     fi
 }
 
-if $UNINSTALL; then
+prompt_tty() {
+    local prompt="$1"
+    local var_name="$2"
+    local reply=""
+    if { exec 3<>/dev/tty; } 2>/dev/null; then
+        printf '%s' "$prompt" >&3
+        IFS= read -r reply <&3 || reply=""
+        exec 3<&- 3>&-
+    elif [ -t 0 ]; then
+        printf '%s' "$prompt"
+        IFS= read -r reply || reply=""
+    else
+        return 1
+    fi
+    printf -v "$var_name" '%s' "$reply"
+}
+
+is_yes() {
+    case "${1:-}" in
+        y|Y|yes|YES|д|Д|да|Да|ДА) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+do_uninstall() {
     pkill -x RVC 2>/dev/null || true
-    TARGET="$DEST/RVC.app"
-    if [ -d "$TARGET" ]; then
-        run_priv "$TARGET" rm -rf "$TARGET"
-        echo "Удалено: $TARGET"
+    local target="$DEST/RVC.app"
+    if [ -d "$target" ]; then
+        if [ -x "$LSREGISTER" ]; then
+            "$LSREGISTER" -u "$target" >/dev/null 2>&1 || true
+        fi
+        run_priv "$target" rm -rf "$target"
+        echo "Удалено: $target"
     fi
     if [ -L /usr/local/bin/rvc ]; then
         run_priv /usr/local/bin/rvc rm -f /usr/local/bin/rvc
@@ -66,6 +99,10 @@ if $UNINSTALL; then
         echo "Данные профиля удалены."
     fi
     echo "RVC удалён."
+}
+
+if $UNINSTALL; then
+    do_uninstall
     exit 0
 fi
 
@@ -78,6 +115,45 @@ ARCH="$(uname -m)"
 if [ "$ARCH" != "arm64" ]; then
     echo "Сейчас поддерживаются только Mac с Apple Silicon (arm64), обнаружена архитектура: $ARCH." >&2
     exit 1
+fi
+
+EXISTING_APP="$DEST/RVC.app"
+if [ -d "$EXISTING_APP" ] && ! $FORCE; then
+    INSTALLED_VER="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$EXISTING_APP/Contents/Info.plist" 2>/dev/null || echo "неизвестна")"
+    echo "RVC уже установлен в $EXISTING_APP (версия $INSTALLED_VER)."
+    echo ""
+    echo "Выберите действие:"
+    echo "  1) Обновить / переустановить RVC"
+    echo "  2) Удалить RVC"
+    echo "  0) Отменить"
+    CHOICE=""
+    if ! prompt_tty "Ваш выбор [0/1/2]: " CHOICE; then
+        echo "Неинтерактивный запуск: используйте --update для обновления или --uninstall для удаления."
+        exit 0
+    fi
+    case "$CHOICE" in
+        1)
+            ;;
+        2)
+            CONFIRM_DEL=""
+            prompt_tty "Вы действительно хотите удалить RVC из $EXISTING_APP? [y/N]: " CONFIRM_DEL || CONFIRM_DEL=""
+            if ! is_yes "$CONFIRM_DEL"; then
+                echo "Удаление отменено."
+                exit 0
+            fi
+            CONFIRM_PURGE=""
+            prompt_tty "Удалить также настройки и подписки (~/Library/Application Support/RVC)? [y/N]: " CONFIRM_PURGE || CONFIRM_PURGE=""
+            if is_yes "$CONFIRM_PURGE"; then
+                PURGE=true
+            fi
+            do_uninstall
+            exit 0
+            ;;
+        *)
+            echo "Операция отменена."
+            exit 0
+            ;;
+    esac
 fi
 
 parse_macos_feed_json() {
@@ -190,9 +266,15 @@ fi
 
 TARGET="$DEST/RVC.app"
 run_priv "$DEST" rm -rf "$TARGET"
-run_priv "$DEST" cp -R "$SRC_APP" "$TARGET"
+run_priv "$DEST" /usr/bin/ditto "$SRC_APP" "$TARGET"
 run_priv "$TARGET" chmod +x "$TARGET/Contents/MacOS/RVC" "$TARGET/Contents/app/resources/rvc-core"
 run_priv "$TARGET" /usr/bin/xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true
+run_priv "$TARGET" touch "$TARGET"
+
+if [ -x "$LSREGISTER" ]; then
+    "$LSREGISTER" -f "$TARGET" >/dev/null 2>&1 || true
+fi
+/usr/bin/mdimport "$TARGET" >/dev/null 2>&1 || true
 
 if $LINK_CLI; then
     if [ ! -d /usr/local/bin ]; then

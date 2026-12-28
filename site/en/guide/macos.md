@@ -16,6 +16,8 @@ Open **Terminal** and run this command — it fetches the latest release, verifi
 curl -fsSL https://rvcapp.com/install-macos.sh | bash
 ```
 
+If RVC is already installed, re-running the command opens a menu to update, uninstall (with confirmation), or cancel (pass `--update` or `--uninstall` for non-interactive runs).
+
 To also add the `rvc` terminal command (`/usr/local/bin/rvc`):
 
 ```sh
