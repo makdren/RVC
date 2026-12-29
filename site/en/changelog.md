@@ -6,6 +6,16 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
+## macOS 1.2.6 <Badge type="info" text="macOS" /> {#macos-1-2-6}
+
+*December 29, 2026 · macOS (Apple Silicon)*
+
+- **Desktop & Notification Center widgets:** Three sizes matching the app style with live VPN status, connect toggle, and quick location switching.
+- **Connect without re-entering your password:** Added a background helper option in Settings — enter your password once to enable it, and VPN connects right away even after restarting RVC or rebooting your Mac.
+- **macOS look & feel:** Transparent top bar behind the window controls and a monochrome menu bar icon that adapts to light and dark themes.
+- **Sharing subscriptions from your phone:** Improved QR code scanning, stopped the Mac from disappearing in nearby device discovery, and fixed window redrawing when pressing "New code".
+- **Stability:** Fixed an unexpected crash while VPN is active.
+
 ## 1.3.7 <Badge type="tip" text="latest" /> {#v1-3-7}
 
 *December 28, 2026 · Android & Android TV*

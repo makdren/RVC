@@ -47,14 +47,14 @@ xattr -dr com.apple.quarantine /Applications/RVC.app
 The repository includes `desktop/macos/install.sh`, which installs `RVC.app` from a DMG, clears Gatekeeper quarantine, and optionally links `/usr/local/bin/rvc`:
 
 ```sh
-./desktop/macos/install.sh --dmg ~/Downloads/RVC-macos-1.2.5-arm64.dmg --cli
+./desktop/macos/install.sh --dmg ~/Downloads/RVC-macos-1.2.6-arm64.dmg --cli
 ```
 
 To uninstall: `./desktop/macos/install.sh --uninstall` (add `--purge` to also remove your profile data).
 
 ## VPN Mode & Proxy Mode
 
-- **VPN (TUN)** — routes all Mac traffic through a system `utun` interface with DNS isolation via `scutil` (`State:/Network/Service/com.makdren.rvc/DNS`) and per-app process routing. On connect, macOS prompts once for your password or Touch ID; the elevated `rvc-core` session stays alive until you quit RVC, so switching servers does not prompt again.
+- **VPN (TUN)** — routes all Mac traffic through a system `utun` interface with DNS isolation via `scutil` (`State:/Network/Service/com.makdren.rvc/DNS`) and per-app process routing. On connect, macOS prompts once for your password or Touch ID; to skip password prompts even after restarting RVC or rebooting your Mac, enable **Connect without password prompt** in Settings.
 - **Proxy** — starts local SOCKS5 (`10808`) and HTTP (`10809`) listeners without admin privileges. When **System Proxy** is enabled, RVC configures HTTP/HTTPS proxy settings on your active macOS network service and restores previous settings on disconnect.
 
 <p><img src="/images/macos-locations.jpg" alt="Locations and ping in RVC for macOS (demo data)" style="border-radius:12px"></p>
@@ -67,6 +67,7 @@ To uninstall: `./desktop/macos/install.sh --uninstall` (add `--purge` to also re
 - Shortcuts: `⌘Enter` toggle connection, `⌘1…4` and `⌘,` switch tabs/settings, `⌘F` search locations, `⌘R` update subscriptions, `⌘P` ping all locations, `⌘V` import link from clipboard.
 - Login autostart is configured under *Settings → Startup & Tray* and writes `~/Library/LaunchAgents/com.makdren.rvc.plist`.
 - When your Mac wakes from sleep (`SystemSleepListener`), an active VPN tunnel reconnects automatically.
+- Includes Desktop and Notification Center widgets (Small, Medium, and Large) with live VPN status, connect toggle, and quick location switching.
 
 <p><img src="/images/macos-settings.jpg" alt="RVC for macOS settings (demo data)" style="border-radius:12px"></p>
 
