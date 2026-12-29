@@ -130,6 +130,8 @@ Disable **Start without UAC prompt** and **Start with Windows** in RVC settings 
 
 *(If you still have the legacy 1.0.0 installer build, move any unrelated files out of its folder before uninstalling via **Settings → Apps**.)*
 
-## Not Supported Yet {#limits}
+## Supported Protocols & AmneziaWG {#awg}
 
-- AmneziaWG is available on Android and Android TV. On Windows, WireGuard is supported via Xray.
+RVC for Windows supports all Xray protocols (VLESS, VMess, Trojan, Shadowsocks, Hysteria2, SOCKS, WireGuard), Veil (`veil://`), and **AmneziaWG** (`awg://`, `amneziawg://`, `.conf`, Amnezia containers) via the embedded `amneziawg-go 3.1` netstack. On desktop, AmneziaWG works in both VPN (TUN) and Proxy modes with domain routing and per-app rules.
+
+To move subscriptions from your phone or another computer on the same Wi-Fi/LAN, use [Local Network Transfer](/en/guide/transfer).

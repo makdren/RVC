@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # RVC для macOS
 
-Нативный клиент RVC для **macOS 13+** (**Apple Silicon**: M1–M5) с единым интерфейсом, Metal-рендерингом, значком в строке меню, встроенным Veil (`VWP/1`) и проверкой обновлений по SHA-256.
+Нативный клиент RVC для **macOS 13+** (**Apple Silicon**: M1–M5) с единым интерфейсом, Metal-рендерингом, значком в строке меню, встроенным Veil (`VWP/1`), **AmneziaWG** (`amneziawg-go 3.1`), [передачей подписок по локальной сети](/guide/transfer) и проверкой обновлений по SHA-256.
 
 <p><img src="/images/macos-home.jpg" alt="Главное окно RVC для macOS (демо-данные)" style="border-radius:12px"></p>
 

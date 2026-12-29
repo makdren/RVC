@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # RVC for macOS
 
-Native RVC desktop client for **macOS 13+** (**Apple Silicon**: M1–M5) featuring Metal rendering, a menu bar status item, built-in Veil (`VWP/1`), and SHA-256 verified updates.
+Native RVC desktop client for **macOS 13+** (**Apple Silicon**: M1–M5) featuring Metal rendering, a menu bar status item, built-in Veil (`VWP/1`), **AmneziaWG** (`amneziawg-go 3.1`), [local network subscription transfer](/en/guide/transfer), and SHA-256 verified updates.
 
 <p><img src="/images/macos-home.jpg" alt="RVC for macOS main window (demo data)" style="border-radius:12px"></p>
 

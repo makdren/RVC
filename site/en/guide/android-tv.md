@@ -19,7 +19,7 @@ large buttons, clear focus highlights, and a location list. Android 8.0 or newer
 ## Transfer a Subscription from Phone or PC
 
 Your phone or computer must also have **RVC** installed.
-Both devices must be connected to the same local network over Wi-Fi or Ethernet.
+Both devices must be connected to the same local network over Wi-Fi or Ethernet. See [Local Network Transfer](/en/guide/transfer) for full protocol and encryption details.
 
 1. On the TV, select **From phone or PC** to display the QR code and 6-digit verification code.
 2. On your phone, open RVC → **Subscriptions → Send** (or **+ → Scan QR**) and scan the TV screen or select the TV from nearby devices and enter the 6-digit code. On Windows/Linux, open **Subscriptions → Send**, pick the TV from the nearby devices list, and enter the 6-digit code.

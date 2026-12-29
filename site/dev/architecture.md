@@ -39,7 +39,7 @@ AmneziaWG вынесен в отдельный процесс, потому чт
 | Компонент | Технология |
 | :-- | :-- |
 | Интерфейс | Kotlin, Compose Multiplatform (Desktop), общий модуль `shared`: парсеры, сборка конфигурации, маршрутизация |
-| Ядро | `rvc-core.exe` (Xray-core как библиотека Go) или опциональное `rvc-xray-rust.exe` (`xray-rust 0.12.0`). Команды и конфигурация — строки JSON через stdin, без файлов и портов управления. Дочерний процесс привязан к Windows Job Object (`KILL_ON_JOB_CLOSE`), поэтому выход или падение приложения гарантированно останавливает ядро с уборкой маршрутов |
+| Ядро | `rvc-core.exe` (Xray-core + встроенный `amneziawg-go 3.1` netstack для AmneziaWG) или опциональное `rvc-xray-rust.exe` (`xray-rust 0.12.0`). Команды и конфигурация — строки JSON через stdin, без файлов и портов управления. Дочерний процесс привязан к Windows Job Object (`KILL_ON_JOB_CLOSE`), поэтому выход или падение приложения гарантированно останавливает ядро с уборкой маршрутов |
 | TUN | TUN-вход Xray на wintun: адаптер «RVC», `10.33.0.2/30`, DNS `10.33.0.1`. Маршруты (`autoSystemRoutingTable`), привязку исходящих к физическому адаптеру и фильтры WFP настраивает само ядро; при выходе из сна (`WM_POWERBROADCAST`) туннель автоматически переподнимается |
 | Сеть и Veil | `rvcnet.dll` — тот же Rust-модуль, что на Android (сеть и встроенный Veil `VWP/1`), через C ABI и JNA |
 | Хранение | JSON, зашифрованный DPAPI. В портативной сборке — `data/state.bin`, в ранее устанавливаемых сборках — `%LOCALAPPDATA%\RVC\state.bin` |
@@ -53,7 +53,7 @@ AmneziaWG вынесен в отдельный процесс, потому чт
 | Компонент | Технология |
 | :-- | :-- |
 | Интерфейс | Kotlin, Compose Multiplatform (Desktop), общий модуль `shared` |
-| Ядро | `rvc-core` (Xray-core как библиотека Go в дочернем процессе; JSON через stdin) |
+| Ядро | `rvc-core` (Xray-core + встроенный `amneziawg-go 3.1` netstack в дочернем процессе; JSON через stdin) |
 | TUN и права | TUN-вход Xray (`rvc0`). Пакет `.deb` и `install.sh --system` выдают `rvc-core` права `cap_net_admin,cap_net_raw+ep` для работы без root; при их отсутствии используется `pkexec` (Polkit) |
 | Сеть и Veil | `librvcnet.so` — общий Rust-модуль (сеть и встроенный Veil `VWP/1`) через JNA |
 | Хранение | JSON, зашифрованный AES-256-GCM. Профиль — в `~/.local/share/rvc` (или `data/` в портативном запуске) |
@@ -64,7 +64,7 @@ AmneziaWG вынесен в отдельный процесс, потому чт
 | Компонент | Технология |
 | :-- | :-- |
 | Интерфейс | Kotlin, Compose Multiplatform (Desktop) с Metal-рендерингом, общий модуль `shared`, архив классов AppCDS (`rvc.jsa`) для быстрого холодного старта |
-| Ядро | `rvc-core` (Xray-core как библиотека Go). В режиме VPN запускается один раз с правами администратора (`osascript`) и общается с GUI через приватный Unix-сокет (`0600`); за выходом родителя следит `kqueue` (`EVFILT_PROC` + `NOTE_EXIT`), поэтому ядро не остаётся в фоне при падении GUI |
+| Ядро | `rvc-core` (Xray-core + встроенный `amneziawg-go 3.1` netstack). В режиме VPN запускается один раз с правами администратора (`osascript`) и общается с GUI через приватный Unix-сокет (`0600`); за выходом родителя следит `kqueue` (`EVFILT_PROC` + `NOTE_EXIT`), поэтому ядро не остаётся в фоне при падении GUI |
 | TUN и DNS | Системный `utun` (`tun_darwin.go`, шлюз `10.33.0.1/30`, локальный адрес `10.33.0.2`), DNS через `scutil` (`State:/Network/Service/com.makdren.rvc/DNS`), автоматическое переподключение после сна через `java.awt.desktop.SystemSleepListener` и учёт `reduceMotion` / Low Power Mode |
 | Сеть и Veil | `librvcnet.dylib` — общий Rust-модуль (сеть, `IP_BOUND_IF`/`IPV6_BOUND_IF` привязка сокетов к физическому интерфейсу и встроенный Veil `VWP/1`) через JNA |
 | Хранение | JSON, зашифрованный AES-256-GCM с ключом, привязанным к `IOPlatformUUID` (`~/Library/Application Support/RVC`) |
@@ -88,5 +88,5 @@ AmneziaWG вынесен в отдельный процесс, потому чт
 - Зашифрованные ссылки `happ://crypt4/…` и `crypt5/…` не поддерживаются: ключ шифрования не опубликован. `incy://crypt1` поддерживается.
 - Формат Clash/Mihomo YAML не поддерживается. Совместимые серверы из JSON sing-box импортируются, но для маршрутизации, DNS и балансировщиков используйте `XRAY_JSON`.
 - Не реализованы заголовки `hide-settings`, `subscription-pin`, `subscriptions-collapse`, темы оформления и `providerid`-статистика.
-- AmneziaWG доступен только на Android и Android TV; маршрутизация по сайтам для этого протокола не действует.
+- AmneziaWG поддерживается на Android, Android TV, Windows, Linux и macOS (на Android/TV — в отдельном процессе `:awg` без доменной маршрутизации; на ПК — через встроенный `amneziawg-go 3.1` netstack в `rvc-core`, с поддержкой маршрутизации, режима прокси и фильтрации приложений).
 - Платных API и серверов RVC нет: все возможности провайдера доступны любой подписке сразу через заголовки.

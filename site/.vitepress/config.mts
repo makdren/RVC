@@ -61,6 +61,7 @@ export default defineConfig({
               items: [
                 { text: 'Локации, пинг и БС', link: '/guide/locations' },
                 { text: 'Маршрутизация и прокси', link: '/guide/routing' },
+                { text: 'Передача подписок по сети', link: '/guide/transfer' },
                 { text: 'Обновления и магазины', link: '/guide/updates' },
               ],
             },
@@ -88,6 +89,7 @@ export default defineConfig({
               items: [
                 { text: 'Локации, пинг и БС', link: '/guide/locations' },
                 { text: 'Маршрутизация и прокси', link: '/guide/routing' },
+                { text: 'Передача подписок по сети', link: '/guide/transfer' },
                 { text: 'Обновления и магазины', link: '/guide/updates' },
               ],
             },
@@ -179,6 +181,7 @@ export default defineConfig({
               items: [
                 { text: 'Locations, Ping & WL', link: '/en/guide/locations' },
                 { text: 'Routing & Proxy Mode', link: '/en/guide/routing' },
+                { text: 'Local Network Transfer', link: '/en/guide/transfer' },
                 { text: 'Updates & App Stores', link: '/en/guide/updates' },
               ],
             },
@@ -206,6 +209,7 @@ export default defineConfig({
               items: [
                 { text: 'Locations, Ping & WL', link: '/en/guide/locations' },
                 { text: 'Routing & Proxy Mode', link: '/en/guide/routing' },
+                { text: 'Local Network Transfer', link: '/en/guide/transfer' },
                 { text: 'Updates & App Stores', link: '/en/guide/updates' },
               ],
             },

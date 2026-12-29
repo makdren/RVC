@@ -44,7 +44,7 @@ Pick one of the three ways to run it:
 
 ## Subscriptions & Connecting {#connect}
 
-Copy your subscription link and press **Ctrl+V** inside RVC — or paste it on the **Subscriptions** page. `rvc://`, `happ://`, `incy://`, and `veil://` links opened from a browser also launch RVC.
+Copy your subscription link and press **Ctrl+V** inside RVC — or paste it on the **Subscriptions** page. `rvc://`, `happ://`, `incy://`, `awg://` / `amneziawg://`, and `veil://` links opened from a browser also launch RVC, and you can transfer subscriptions directly over Wi-Fi/LAN via [Local Network Transfer](/en/guide/transfer).
 
 If you received a QR code image, click **QR code from image** on the **Subscriptions** page.
 

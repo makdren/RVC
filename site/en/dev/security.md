@@ -38,11 +38,13 @@ In [proxy mode](/en/guide/routing#proxy), RVC intentionally opens a port: by def
 - The phone itself is blocked through the proxy: `127.0.0.0/8`, `::1`, `localhost`, and any domains resolving to them. LAN clients cannot reach local ports of other apps on the device.
 :::
 
-## Subscription transfer to Android TV
+## Local network subscription transfer
 
-The TV app opens a temporary local port only after selecting "From phone via QR". This is a dedicated data-transfer session, not a SOCKS/HTTP proxy. The port closes as soon as the data is received, the dialog is dismissed, or five minutes elapse.
+Opening **Receive** (or **From phone or PC** on Android TV) binds an ephemeral local HTTP server on a random port and site-local IPv4 address (separate from SOCKS/HTTP proxy ports, with no cloud relay). The session closes automatically after 5 minutes, on receipt, or when the dialog is dismissed.
 
-The QR code encodes a public key and a random session ID. Phone and TV establish encryption using ECDH P-256, HKDF-SHA256, and AES-GCM. The subscription URL is sent encrypted; the TV app accepts connections from local IPv4 addresses only and enforces request size and time limits. Adding the subscription requires explicit confirmation on the TV.
+- **QR codes** carry a one-time `token`, local IP/port, and **ECDH P-256** public key (never the subscription URL).
+- **6-digit PIN** pairing via LAN discovery (`UDP :47621`) never sends the PIN in plaintext: both sides derive a key with **PBKDF2-HMAC-SHA256** (32,768 iterations), verify mutual `HMAC-SHA256` proofs, and unwrap the `token` with **AES-256-GCM**; 5 failed attempts lock out the session (`HTTP 429`).
+- **Payloads** are encrypted with **ECDH P-256 + HKDF-SHA256 + AES-256-GCM** (`AAD = token`), accepted from local IPv4 addresses only up to 64 KiB, and require explicit user confirmation. See [Local Network Transfer](/en/guide/transfer).
 
 ## Windows {#windows}
 
