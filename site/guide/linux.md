@@ -6,7 +6,7 @@
 
 ### Способ 1 — для Ubuntu, Debian и Linux Mint (проще всего)
 
-1. Скачайте файл `rvc_<версия>_amd64.deb` с [главной страницы](/#linux) или со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
+1. Скачайте файл `rvc_<версия>_amd64.deb` с [главной страницы](/#linux), по постоянной ссылке [`RVC-linux.deb`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb) или со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 2. Установите пакет через терминал (или откройте его двойным кликом в «Центре приложений»):
 
 ```bash
@@ -17,7 +17,7 @@ sudo apt install ./rvc_1.2.5_amd64.deb
 
 ### Способ 2 — портативная версия для любого Linux (TAR.GZ)
 
-1. Скачайте `RVC-linux-<версия>-amd64-portable.tar.gz` с [главной страницы](/#linux) или со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
+1. Скачайте `RVC-linux-<версия>-amd64-portable.tar.gz` с [главной страницы](/#linux), по постоянной ссылке [`RVC-linux.tar.gz`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz) или со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 2. Распакуйте архив и перейдите в папку:
 
 ```bash

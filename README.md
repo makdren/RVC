@@ -83,7 +83,7 @@
 
 ### Linux (x64)
 
-Для Ubuntu, Debian и Linux Mint скачайте `.deb` со [страницы релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true) и установите через `sudo apt install ./rvc_*.deb` (права на VPN выдаются автоматически). Для других дистрибутивов используйте портативный архив `.tar.gz` и скрипт `./install.sh --system`. [Подробная инструкция для Linux](https://rvcapp.com/guide/linux).
+Для Ubuntu, Debian и Linux Mint скачайте [`RVC-linux.deb`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb) (или выберите нужную версию на [странице релизов Linux](https://github.com/makdren/RVC/releases?q=linux&expanded=true)) и установите через `sudo apt install ./RVC-linux.deb` (права на VPN выдаются автоматически). Для других дистрибутивов используйте портативный архив [`RVC-linux.tar.gz`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz) и скрипт `./install.sh --system`. [Подробная инструкция для Linux](https://rvcapp.com/guide/linux).
 
 ### macOS (Apple Silicon)
 
@@ -93,7 +93,7 @@
 curl -fsSL https://rvcapp.com/install-macos.sh | bash
 ```
 
-Либо скачайте `.dmg` со [страницы релизов macOS](https://github.com/makdren/RVC/releases?q=macos&expanded=true) и перетащите `RVC.app` в «Программы». Режим VPN с однократным запросом Touch ID или пароля, режим прокси с автонастройкой сети без прав администратора, значок в строке меню, `⌘`-сочетания и автообновление со сверкой SHA-256. [Руководство для macOS](https://rvcapp.com/guide/macos).
+Либо скачайте [`RVC-macos.dmg`](https://github.com/makdren/RVC/releases/latest/download/RVC-macos.dmg) (или нужную версию со [страницы релизов macOS](https://github.com/makdren/RVC/releases?q=macos&expanded=true)) и перетащите `RVC.app` в «Программы». Режим VPN с однократным запросом Touch ID или пароля, режим прокси с автонастройкой сети без прав администратора, значок в строке меню, `⌘`-сочетания и автообновление со сверкой SHA-256. [Руководство для macOS](https://rvcapp.com/guide/macos).
 
 <p align="center">
   <img src="docs/images/macos-home.jpg" width="540" alt="RVC для macOS — главный экран (демо-данные)">

@@ -28,7 +28,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - name: Обновить APK и портативный ZIP
+      - name: Обновить постоянные ссылки (Android, Windows, Linux, macOS)
         run: python3 .github/scripts/sync_downloads.py
         env:
           GH_TOKEN: ${{ github.token }}

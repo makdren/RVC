@@ -61,7 +61,8 @@ RVC для macOS проверяет обновления в релизах `maco
 
 - **Android и Android TV (универсальный APK):** `https://github.com/makdren/RVC/releases/latest/download/RVC-android.apk`
 - **Windows (портативный ZIP):** `https://github.com/makdren/RVC/releases/latest/download/RVC-windows.zip`
-- **Linux (`.deb` и `.tar.gz`):** [релизы linux-v…](https://github.com/makdren/RVC/releases?q=linux&expanded=true)
-- **macOS (`.dmg` Apple Silicon):** [релизы macos-v…](https://github.com/makdren/RVC/releases?q=macos&expanded=true)
+- **Linux (`.deb` для Ubuntu/Debian):** `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb`
+- **Linux (портативный `.tar.gz`):** `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz`
+- **macOS (`.dmg` Apple Silicon):** `https://github.com/makdren/RVC/releases/latest/download/RVC-macos.dmg`
 
 Что изменилось в каждой версии — на странице [История изменений](/changelog). Все версии и исходный код — в [релизах на GitHub](https://github.com/makdren/RVC/releases).

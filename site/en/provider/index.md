@@ -75,7 +75,7 @@ In **SVG Library**, add an icon named `RVC` using the SVG below and select it in
 | Add subscription | Click "Add subscription", allow the browser to open RVC, and confirm the import. | `CloudDownload`, `cyan` | **Add subscription** (`subscriptionLink`, `Plus`) → `rvc://add/{{SUBSCRIPTION_LINK}}` |
 | Connect | Select a location and press Connect. Approve the Windows VPN prompt if shown. | `Check`, `teal` | — |
 
-*(For **Linux** users, you can link `.deb` and `.tar.gz` downloads to [linux-v… releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).)*
+*(For **Linux** and **macOS** users, permanent direct links are available: `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb`, `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz`, and `https://github.com/makdren/RVC/releases/latest/download/RVC-macos.dmg`.)*
 
 ### Android {#android}
 

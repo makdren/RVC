@@ -1,4 +1,4 @@
-"""Publish verified copies of the latest stable APK and portable ZIP under fixed URLs."""
+"""Publish verified copies of the latest stable Android, Windows, Linux, and macOS binaries under fixed URLs."""
 
 import hashlib
 import json
@@ -26,12 +26,14 @@ def latest_release(releases, tag_prefix):
     return max(stable, key=lambda item: item[0])
 
 
-def sync(releases, tag_prefix, asset_suffix, destination_tag, filename, *, describe=False):
+def sync(releases, tag_prefix, asset_suffix, destination_tag, filename, *, match_suffix=None, describe=False):
     version, source = latest_release(releases, tag_prefix)
     source_tag = source["tag_name"]
     legacy_name = f"RVC-{tag_prefix.removesuffix('v')}{'.'.join(map(str, version))}-{asset_suffix}"
     assets = {item["name"]: item for item in source["assets"]}
     asset = assets.get(filename) or assets.get(legacy_name)
+    if not asset and match_suffix:
+        asset = next((item for item in source["assets"] if item["name"].endswith(match_suffix)), None)
     if not asset or asset["state"] != "uploaded" or not asset.get("digest"):
         raise RuntimeError(f"{source_tag}: missing uploaded asset or checksum for {filename}")
 
@@ -66,6 +68,9 @@ def main():
     _, android = latest_release(releases, "v")
     if any(asset["name"] == "RVC-android.apk" for asset in android["assets"]):
         sync(releases, "windows-v", "portable.zip", android["tag_name"], "RVC-windows.zip")
+        sync(releases, "macos-v", "arm64.dmg", android["tag_name"], "RVC-macos.dmg", match_suffix=".dmg")
+        sync(releases, "linux-v", "amd64.deb", android["tag_name"], "RVC-linux.deb", match_suffix=".deb")
+        sync(releases, "linux-v", "amd64-portable.tar.gz", android["tag_name"], "RVC-linux.tar.gz", match_suffix="-portable.tar.gz")
     # Keep already published URLs working without creating new alias releases.
     if "latest-android" in releases:
         sync(releases, "v", "universal.apk", "latest-android", "RVC-android.apk", describe=True)

@@ -75,7 +75,7 @@ Remnawave отдаёт «Описание сервера» хостов (`server
 | Добавление подписки | Нажмите «Добавить подписку», разрешите браузеру открыть RVC и подтвердите добавление. | `CloudDownload`, `cyan` | **Добавить подписку** (`subscriptionLink`, `Plus`) → `rvc://add/{{SUBSCRIPTION_LINK}}` |
 | Подключение | Выберите локацию и нажмите кнопку подключения. При запросе прав для VPN подтвердите их. | `Check`, `teal` | — |
 
-*(Для пользователей **Linux** ссылки на `.deb` и `.tar.gz` можно вести на [релизы linux-v…](https://github.com/makdren/RVC/releases?q=linux&expanded=true).)*
+*(Для пользователей **Linux** и **macOS** доступны постоянные прямые ссылки: `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb`, `https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz` и `https://github.com/makdren/RVC/releases/latest/download/RVC-macos.dmg`.)*
 
 ### Android {#android}
 

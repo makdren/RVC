@@ -34,7 +34,7 @@ curl -fsSL https://rvcapp.com/install-macos.sh | bash -s -- --uninstall
 
 ## Установка из DMG (вручную)
 
-1. Скачайте образ `RVC-macos-x.y.z-arm64.dmg` выше и откройте его.
+1. Скачайте образ `RVC-macos-x.y.z-arm64.dmg` выше (или по постоянной прямой ссылке [`RVC-macos.dmg`](https://github.com/makdren/RVC/releases/latest/download/RVC-macos.dmg)) и откройте его.
 2. Перетащите **RVC.app** в папку **«Программы»** (`Applications`).
 3. При первом запуске (сборка подписана ad-hoc без нотаризации Apple) macOS может показать предупреждение Gatekeeper — откройте *Системные настройки → Конфиденциальность и безопасность* и нажмите **«Всё равно открыть»**, либо снимите карантин в терминале:
 

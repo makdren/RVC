@@ -6,7 +6,7 @@ Desktop version of RVC with the same interface, subscriptions, and routing as Wi
 
 ### Option 1 — Ubuntu, Debian & Linux Mint (easiest)
 
-1. Download `rvc_<version>_amd64.deb` from the [home page](/en/#linux) or [Linux releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
+1. Download `rvc_<version>_amd64.deb` from the [home page](/en/#linux), via the permanent link [`RVC-linux.deb`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.deb), or from [Linux releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 2. Install it from the terminal (or double-click in your Software app):
 
 ```bash
@@ -17,7 +17,7 @@ RVC will appear in your application menu, and VPN permissions (`cap_net_admin`) 
 
 ### Option 2 — Portable archive for any distro (TAR.GZ)
 
-1. Download `RVC-linux-<version>-amd64-portable.tar.gz` from the [home page](/en/#linux) or [Linux releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
+1. Download `RVC-linux-<version>-amd64-portable.tar.gz` from the [home page](/en/#linux), via the permanent link [`RVC-linux.tar.gz`](https://github.com/makdren/RVC/releases/latest/download/RVC-linux.tar.gz), or from [Linux releases](https://github.com/makdren/RVC/releases?q=linux&expanded=true).
 2. Extract and enter the folder:
 
 ```bash
