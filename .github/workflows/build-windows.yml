@@ -51,7 +51,7 @@ jobs:
           mkdir -p /d/rvc-src /d/rvc-work
           gh release download "${{ inputs.source_tag }}" --repo "$GITHUB_REPOSITORY" \
             --pattern "RVC-windows-${{ inputs.version }}-source.zip" --dir /d/rvc-src
-          unzip -q "/d/rvc-src/RVC-windows-${{ inputs.version }}-source.zip" -d /d/rvc-src
+          python -m zipfile -e "/d/rvc-src/RVC-windows-${{ inputs.version }}-source.zip" /d/rvc-src
           rm -rf /d/rvc-work
           mv "/d/rvc-src/RVC-windows-${{ inputs.version }}" /d/rvc-work
 
@@ -59,7 +59,8 @@ jobs:
         shell: bash
         working-directory: /d/rvc-work
         run: |
-          export PATH="/c/msys64/mingw64/bin:$PATH"
+          export PATH="/c/msys64/mingw64/bin:/d/a/_temp/msys64/mingw64/bin:$PATH"
+          command -v gcc
           sed -i 's/\r$//' desktop/scripts/build-natives.sh
           chmod +x desktop/scripts/build-natives.sh
           bash desktop/scripts/build-natives.sh
@@ -69,7 +70,7 @@ jobs:
         shell: bash
         working-directory: /d/rvc-work
         run: |
-          export PATH="/c/msys64/mingw64/bin:$PATH"
+          export PATH="/c/msys64/mingw64/bin:/d/a/_temp/msys64/mingw64/bin:$PATH"
           ( cd rust/rvcnet && cargo test --locked )
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
