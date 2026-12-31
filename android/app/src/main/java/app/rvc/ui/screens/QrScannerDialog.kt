@@ -27,11 +27,13 @@ import app.rvc.ui.components.RvcDialog
 import app.rvc.ui.theme.Rvc
 import app.rvc.ui.theme.RvcType
 import com.google.zxing.BarcodeFormat
+import com.google.zxing.DecodeHintType
 import com.journeyapps.barcodescanner.BarcodeCallback
 import com.journeyapps.barcodescanner.BarcodeResult
 import com.journeyapps.barcodescanner.CameraPreview
 import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
+import com.journeyapps.barcodescanner.camera.CameraSettings
 
 @Composable
 fun QrScannerDialog(onResult: (String) -> Unit, onImage: () -> Unit, onDismiss: () -> Unit) {
@@ -69,7 +71,22 @@ private fun CameraPreviewPane(onResult: (String) -> Unit) {
         var torch by remember { mutableStateOf(false) }
         val camera = remember(context) {
             DecoratedBarcodeView(context).apply {
-                decoderFactory = DefaultDecoderFactory(listOf(BarcodeFormat.QR_CODE))
+                decoderFactory = DefaultDecoderFactory(
+                    listOf(BarcodeFormat.QR_CODE),
+                    mapOf(
+                        DecodeHintType.TRY_HARDER to true,
+                        DecodeHintType.ALSO_INVERTED to true,
+                    ),
+                    null,
+                    0,
+                )
+                barcodeView.marginFraction = 0.05
+                barcodeView.cameraSettings = CameraSettings().apply {
+                    focusMode = CameraSettings.FocusMode.CONTINUOUS
+                    isAutoFocusEnabled = true
+                    isMeteringEnabled = true
+                    isExposureEnabled = true
+                }
                 setStatusText("")
                 barcodeView.addStateListener(object : CameraPreview.StateListener {
                     override fun previewStarted() { ready = true }

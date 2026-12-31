@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-XRAY_LIB_VERSION="v26.11.9"
+XRAY_LIB_VERSION="v26.12.31"
 WORK="$(mktemp -d)"
 trap 'rm -rf -- "$WORK"' EXIT
 

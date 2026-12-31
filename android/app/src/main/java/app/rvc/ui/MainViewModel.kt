@@ -546,6 +546,40 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         command?.let(::applyRouting) ?: toast("Профиль не распознан")
     }
 
+    fun saveRoutingProfile(profile: app.rvc.core.routing.RoutingProfile) {
+        val saved = App.routing.saveEdited(profile)
+        val settings = store.settings.value
+        if (settings.routingEnabled && settings.activeRoutingId == saved.id) {
+            reconnectIfRunning()
+        }
+    }
+
+    fun createRoutingProfile(name: String) {
+        val created = App.routing.createCustom(name)
+        navigate(Screen.RoutingDetail(created.id))
+    }
+
+    fun resetRoutingProfile(profile: app.rvc.core.routing.RoutingProfile) {
+        val isActive = store.settings.value.routingEnabled && store.settings.value.activeRoutingId == profile.id
+        if (profile.builtIn) {
+            App.routing.resetBuiltIn(profile.id)
+            toast("Сброшено к настройкам по умолчанию")
+            if (isActive) reconnectIfRunning()
+        } else if (profile.subscriptionId != null || profile.sourceUrl != null) {
+            App.routing.clearUserEdited(profile.id)
+            viewModelScope.launch {
+                val subId = profile.subscriptionId
+                if (subId != null) {
+                    App.subscriptions.update(subId)
+                } else {
+                    App.routing.refreshAuto(force = true)
+                }
+                toast("Правила обновлены от провайдера")
+                if (isActive) reconnectIfRunning()
+            }
+        }
+    }
+
     /** Изменения, влияющие на конфигурацию ядра, применяются переподключением, как у Happ. */
     fun reconnectIfRunning() {
         val state = VpnBus.state.value

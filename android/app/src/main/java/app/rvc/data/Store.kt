@@ -131,7 +131,14 @@ class Store(context: Context) {
         }
     }
 
-    val allRoutingProfiles: List<RoutingProfile> get() = RoutingProfile.BUILT_IN + _routing.value
+    val allRoutingProfiles: List<RoutingProfile>
+        get() {
+            val custom = _routing.value
+            val byId = custom.associateBy { it.id }
+            val builtIns = RoutingProfile.BUILT_IN.map { byId[it.id] ?: it }
+            val builtInIds = RoutingProfile.BUILT_IN.mapTo(HashSet()) { it.id }
+            return builtIns + custom.filterNot { it.id in builtInIds }
+        }
 
     fun activeRouting(): RoutingProfile? {
         val s = _settings.value

@@ -13,7 +13,7 @@ func TestQueryOutboundTrafficTotals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctrl := &CoreController{statsManager: manager}
+	ctrl := &CoreController{stats: manager}
 	cases := map[string]int64{
 		"outbound>>>proxy>>>traffic>>>uplink":   700,
 		"outbound>>>direct>>>traffic>>>uplink":  200,

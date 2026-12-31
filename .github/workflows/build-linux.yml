@@ -6,11 +6,11 @@ on:
       source_tag:
         description: 'Release tag with RVC-windows-<version>-source.zip'
         required: true
-        default: 'windows-v1.2.5'
+        default: 'windows-v1.2.6'
       version:
-        description: 'Desktop version (e.g. 1.2.5)'
+        description: 'Desktop version (e.g. 1.2.6)'
         required: true
-        default: '1.2.5'
+        default: '1.2.6'
       publish_release:
         description: 'Publish GitHub release linux-v<version>'
         type: boolean
@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.27'
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -92,9 +92,9 @@ jobs:
         run: |
           TAG="linux-v${{ inputs.version }}"
           cat > /tmp/rvc-linux-notes.md <<'EOF'
-          ### Обмен подписками и полировка интерфейса
-          - **Обмен подписками:** при нажатии «Новый код» обновляется только QR-код и код без перерисовки и схлопывания всего диалога; улучшено центрирование текста относительно номеров шагов.
-          - **Акцентные кнопки:** выделены акцентным цветом основные действия в диалогах импорта, обмена подписками, маршрутизации, подписок и пинга.
+          ### Редактирование профилей маршрутизации и обновление ядер
+          - **Редактирование маршрутизации:** теперь можно изменять, добавлять и удалять правила для пользовательских профилей и профилей провайдера.
+          - **Обновление ядер и зависимостей:** Xray-core v26.12.31, AmneziaWG v3.1.20261221, обновлённые базы `geoip.dat` / `geosite.dat`, `rvcnet` и Kotlin/Compose.
 
           Подробнее: [Руководство по установке на Linux](https://rvcapp.com/guide/linux)
           EOF

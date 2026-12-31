@@ -87,8 +87,8 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
     fun newCode() {
         val old = receiver
         refreshing = bitmap != null
-        attempt++
         old?.close()
+        attempt++
     }
 
     LaunchedEffect(attempt) {
@@ -116,6 +116,7 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
         }
         val session = result.getOrElse {
             if (myAttempt == attempt) {
+                receiver = null
                 refreshing = false
                 bitmap = null
                 status = app.rvc.core.UserMessage.readable(it.message ?: "Не удалось открыть передачу")
@@ -150,6 +151,7 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
             if (myAttempt != attempt) return@LaunchedEffect
             incoming = received
             if (received == null) {
+                receiver = null
                 status = if (session.remainingSeconds == 0L) "Срок действия кода истёк." else "Сеанс передачи завершён."
                 retry = true
                 bitmap = null
@@ -158,13 +160,14 @@ fun TvReceiveDialog(vm: MainViewModel, onDismiss: () -> Unit) {
             throw cancelled
         } catch (_: Exception) {
             if (myAttempt == attempt) {
+                receiver = null
                 refreshing = false
                 status = "Передача остановлена."
                 retry = true
                 bitmap = null
             }
         } finally {
-            if (receiver === session) receiver = null
+            if (receiver === session && myAttempt == attempt) receiver = null
             session.close()
         }
     }

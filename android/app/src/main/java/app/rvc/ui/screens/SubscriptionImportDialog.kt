@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.rvc.ui.MainViewModel
 import app.rvc.ui.components.*
 import com.google.zxing.*
+import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -127,6 +128,10 @@ internal fun decodeQrFromImageUri(context: android.content.Context, uri: android
     }
 }
 
-private fun QRCodeReaderResult(pixels: IntArray, width: Int, height: Int): String =
-    com.google.zxing.qrcode.QRCodeReader().decode(
-        BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))).text
+private fun QRCodeReaderResult(pixels: IntArray, width: Int, height: Int): String {
+    val source = RGBLuminanceSource(width, height, pixels)
+    val hints = mapOf(DecodeHintType.TRY_HARDER to true, DecodeHintType.ALSO_INVERTED to true)
+    val reader = com.google.zxing.qrcode.QRCodeReader()
+    return runCatching { reader.decode(BinaryBitmap(HybridBinarizer(source)), hints).text }
+        .getOrElse { reader.decode(BinaryBitmap(GlobalHistogramBinarizer(source)), hints).text }
+}

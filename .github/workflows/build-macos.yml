@@ -6,11 +6,11 @@ on:
       source_tag:
         description: 'Release tag with RVC-windows-<version>-source.zip'
         required: true
-        default: 'windows-v1.2.5'
+        default: 'windows-v1.2.6'
       version:
-        description: 'Desktop version (e.g. 1.2.5)'
+        description: 'Desktop version (e.g. 1.2.7)'
         required: true
-        default: '1.2.5'
+        default: '1.2.7'
       publish_release:
         description: 'Publish GitHub release macos-v<version>'
         type: boolean
@@ -51,10 +51,9 @@ jobs:
           chmod +x gradlew desktop/macos/build-macos.sh desktop/macos/build-cds-macos.sh desktop/macos/make-dmg.sh desktop/macos/install.sh
           RVC_SKIP_CDS=1 RVC_VERSION="${{ inputs.version }}" ./desktop/macos/build-macos.sh arm64
           cat > /tmp/rvc-macos-notes.md <<'EOF'
-          ### Первая версия для macOS (Apple Silicon)
-          - Нативный клиент RVC для Mac на Apple Silicon (M1–M5) с привычным интерфейсом, плавной отрисовкой и быстрым запуском.
-          - Режим VPN с однократным подтверждением по Touch ID или паролю и автопереподключением после сна, а также режим прокси без запроса пароля.
-          - Удобная установка одной командой в Терминале или из образа DMG, значок в строке меню, сочетания с `⌘`, встроенный Veil и проверенные обновления внутри приложения.
+          ### Редактирование маршрутизации и обновление ядер
+          - **Редактирование профилей маршрутизации:** можно изменять, добавлять и удалять правила для пользовательских профилей и профилей провайдера.
+          - **Обновление ядер и зависимостей:** Xray-core v26.12.31, AmneziaWG v3.1.20261221, обновлённые базы `geoip.dat` / `geosite.dat`, `rvcnet` и Kotlin/Compose.
           EOF
           python3 scripts/make-macos-update.py "${{ inputs.version }}" dist "$GITHUB_REPOSITORY" /tmp/rvc-macos-notes.md
 

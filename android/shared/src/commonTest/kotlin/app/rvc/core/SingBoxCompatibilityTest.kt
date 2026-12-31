@@ -101,4 +101,26 @@ class SingBoxCompatibilityTest {
         """.trimIndent())
         assertTrue(assertFailsWith<IllegalStateException> { XrayConfigBuilder.build(node) }.message.orEmpty().contains("sing-box"))
     }
+
+    @Test
+    fun flattensLegacyOutboundSettingsAndBuildsFlatVless() {
+        val generated = Json.parseToJsonElement(
+            XrayConfigBuilder.build(LinkParser.parse("vless://11111111-1111-1111-1111-111111111111@v.example:443?flow=xtls-rprx-vision")!!)
+        ).jsonObject
+        val genSettings = generated.getValue("outbounds").jsonArray.first().jsonObject.getValue("settings").jsonObject
+        assertEquals("v.example", genSettings.getValue("address").jsonPrimitive.content)
+        assertEquals("11111111-1111-1111-1111-111111111111", genSettings.getValue("id").jsonPrimitive.content)
+        assertTrue("vnext" !in genSettings)
+
+        val legacyNode = LinkParser.parse("vless://id@proxy.example:443")!!.copy(raw = """
+            {"outbounds":[
+              {"tag":"proxy","protocol":"vless","settings":{"vnext":[{"address":"legacy.example","port":443,"users":[{"id":"uid-1","encryption":"none"}]}]}}
+            ]}
+        """.trimIndent())
+        val patched = Json.parseToJsonElement(XrayConfigBuilder.build(legacyNode)).jsonObject
+        val patchedSettings = patched.getValue("outbounds").jsonArray.first().jsonObject.getValue("settings").jsonObject
+        assertEquals("legacy.example", patchedSettings.getValue("address").jsonPrimitive.content)
+        assertEquals("uid-1", patchedSettings.getValue("id").jsonPrimitive.content)
+        assertTrue("vnext" !in patchedSettings)
+    }
 }

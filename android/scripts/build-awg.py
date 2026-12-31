@@ -10,9 +10,9 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlretrieve
 from zipfile import ZipFile
 
-ADAPTER_REV = "5c16489e2cd9ed3a0a7a27c7445bba5238132f86"
-ADAPTER_SHA256 = "da7e3f6d490d3cb7947c6aba48f67b20c4e8766c9ed6d6613b96d8805eba1af9"
-GO_VERSION = "go1.27.3"
+ADAPTER_REV = "2323d14f1ce3d6bca9129e22d93701636b0250d6"
+ADAPTER_SHA256 = "207481ad3bcfd6229420384a354e71565e25c0cf3718ef3aa10448f7cc421bf7"
+GO_VERSION = "go1.27.5"
 ABIS = (
     ("arm64-v8a", "arm64", "aarch64-linux-android"),
     ("armeabi-v7a", "arm", "armv7a-linux-androideabi"),

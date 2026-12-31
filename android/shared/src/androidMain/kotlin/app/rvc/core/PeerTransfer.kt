@@ -456,13 +456,16 @@ object PeerTransfer {
             }
             val buf = ByteArray(2048)
             var lastProbe = 0L
+            var probeCount = 0
             var lastSnapshot: List<DiscoveredPeer> = emptyList()
             try {
                 while (!closed) {
                     val now = System.currentTimeMillis()
-                    if (now - lastProbe >= 1500L) {
+                    val probeInterval = if (probeCount == 1) 350L else 1500L
+                    if (now - lastProbe >= probeInterval) {
                         sendProbe()
                         lastProbe = now
+                        probeCount++
                     }
                     try {
                         val packet = DatagramPacket(buf, buf.size)
@@ -482,6 +485,12 @@ object PeerTransfer {
                                     name = sanitizeName(peer.name),
                                     platform = peer.platform.trim().lowercase().take(16).ifBlank { "android" },
                                 )
+                                seen.entries.removeIf { e ->
+                                    e.key != sanitized.id &&
+                                        e.value.first.host == sanitized.host &&
+                                        e.value.first.name == sanitized.name &&
+                                        e.value.first.platform == sanitized.platform
+                                }
                                 if (seen.containsKey(sanitized.id) || seen.size < 32) {
                                     seen[sanitized.id] = sanitized to System.currentTimeMillis()
                                 }
@@ -493,7 +502,7 @@ object PeerTransfer {
                         if (closed) break
                     }
 
-                    val cutoff = System.currentTimeMillis() - 5000L
+                    val cutoff = System.currentTimeMillis() - 15_000L
                     seen.entries.removeIf { it.value.second < cutoff }
                     val current = seen.values.map { it.first }.sortedBy { it.name.lowercase() }
                     if (current != lastSnapshot) {
@@ -533,6 +542,7 @@ object PeerTransfer {
         @Volatile private var pinFailures = 0
         private val until = System.nanoTime() + 5L * 60 * 1_000_000_000
         private var discoverySocket: DatagramSocket? = null
+        private var discoveryReplySocket: DatagramSocket? = null
 
         val remainingSeconds: Long
             get() = ((until - System.nanoTime()).coerceAtLeast(0L) + 999_999_999L) / 1_000_000_000L
@@ -540,13 +550,22 @@ object PeerTransfer {
         init {
             if (enableDiscovery) {
                 runCatching {
-                    val sock = DatagramSocket(null).apply {
+                    fun bindDiscovery(): DatagramSocket = DatagramSocket(null).apply {
                         reuseAddress = true
                         broadcast = true
-                        soTimeout = 1000
+                        soTimeout = 500
                         bind(InetSocketAddress(discoveryPort))
                     }
+                    val sock = try {
+                        bindDiscovery()
+                    } catch (_: java.net.BindException) {
+                        Thread.sleep(60)
+                        bindDiscovery()
+                    }
                     discoverySocket = sock
+                    val replySock = runCatching { DatagramSocket(InetSocketAddress(address, 0)) }.getOrNull()
+                    discoveryReplySocket = replySock
+                    val senderSock = replySock ?: sock
                     val replyBytes = json.encodeToString(
                         DiscoveredPeer(
                             id = peerId,
@@ -560,6 +579,8 @@ object PeerTransfer {
                     ).toByteArray(StandardCharsets.UTF_8)
                     Thread({
                         val buf = ByteArray(512)
+                        val scanners = LinkedHashMap<InetSocketAddress, Long>()
+                        var lastHeartbeat = 0L
                         while (!closed && System.nanoTime() < until) {
                             try {
                                 val pkt = DatagramPacket(buf, buf.size)
@@ -568,13 +589,42 @@ object PeerTransfer {
                                 if (src is Inet4Address && src.isSiteLocalAddress) {
                                     val msg = String(pkt.data, pkt.offset, pkt.length, StandardCharsets.UTF_8).trim()
                                     if (msg == DISCOVERY_PROBE) {
-                                        sock.send(DatagramPacket(replyBytes, replyBytes.size, pkt.address, pkt.port))
+                                        val endpoint = InetSocketAddress(src, pkt.port)
+                                        val now = System.currentTimeMillis()
+                                        if (!scanners.containsKey(endpoint) && scanners.size >= 16) {
+                                            scanners.entries.firstOrNull()?.let { scanners.remove(it.key) }
+                                        }
+                                        scanners[endpoint] = now
+                                        runCatching {
+                                            senderSock.send(DatagramPacket(replyBytes, replyBytes.size, src, pkt.port))
+                                        }
                                     }
                                 }
                             } catch (_: SocketTimeoutException) {
                                 // continue
                             } catch (_: Exception) {
                                 if (closed) break
+                            }
+                            val now = System.currentTimeMillis()
+                            if (scanners.isNotEmpty() && now - lastHeartbeat >= 1500L) {
+                                lastHeartbeat = now
+                                val iter = scanners.entries.iterator()
+                                while (iter.hasNext()) {
+                                    val (endpoint, ts) = iter.next()
+                                    if (now - ts > 20_000L) {
+                                        iter.remove()
+                                        continue
+                                    }
+                                    try {
+                                        senderSock.send(
+                                            DatagramPacket(replyBytes, replyBytes.size, endpoint.address, endpoint.port),
+                                        )
+                                    } catch (_: java.net.PortUnreachableException) {
+                                        iter.remove()
+                                    } catch (_: Exception) {
+                                        if (closed) break
+                                    }
+                                }
                             }
                         }
                     }, "rvc-peer-beacon").apply { isDaemon = true; start() }
@@ -693,6 +743,7 @@ object PeerTransfer {
                     pinKeyCleared = true
                 }
             }
+            runCatching { discoveryReplySocket?.close() }
             runCatching { discoverySocket?.close() }
             runCatching { activeClient?.close() }
             runCatching { server.close() }

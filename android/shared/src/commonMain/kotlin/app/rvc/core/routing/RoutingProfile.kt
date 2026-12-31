@@ -48,6 +48,8 @@ data class RoutingProfile(
     val geoError: String? = null,
     /** Когда геофайлы профиля последний раз успешно проверялись (для routing-geo-update-interval). */
     val geoCheckedAt: Long = 0,
+    /** Изменял ли пользователь профиль вручную (защита от перезаписи при обновлении подписки/autorouting). */
+    val userEdited: Boolean = false,
 ) {
     val usesCustomGeo: Boolean get() = geoipUrl.isNotBlank() || geositeUrl.isNotBlank()
 
@@ -87,6 +89,13 @@ data class RoutingProfile(
         val BUILT_IN = listOf(RUSSIA, GLOBAL)
 
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+        /** Разбивает ввод правил по строкам/запятым/точкам с запятой, очищает пробелы и дубликаты. */
+        fun parseRules(raw: String): List<String> =
+            raw.split('\n', ',', ';')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
 
         /** Данные из ссылки/заголовка: JSON, base64(JSON) или вложенная deep link. */
         fun parseAny(text: String, id: String): RoutingProfile? {

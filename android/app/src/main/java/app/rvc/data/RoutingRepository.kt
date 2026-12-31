@@ -57,12 +57,23 @@ class RoutingRepository(private val context: Context, private val store: Store) 
     }
 
     /** Профиль с тем же именем (и той же подпиской) обновляется, а не дублируется. */
-    private fun upsert(profile: RoutingProfile): RoutingProfile {
+    private fun upsert(profile: RoutingProfile, forceProviderOverwrite: Boolean = false): RoutingProfile {
         var result = profile
         store.updateRouting { list ->
             val old = list.firstOrNull { it.name == profile.name && it.subscriptionId == profile.subscriptionId }
             if (old == null) {
                 list + profile
+            } else if (old.userEdited && !forceProviderOverwrite) {
+                // Пользовательские правки не перезаписываются обновлением подписки.
+                val geoMoved = old.geoipUrl.isBlank() && (profile.geoipUrl.isNotBlank() || profile.geositeUrl.isNotBlank())
+                result = old.copy(
+                    sourceUrl = profile.sourceUrl ?: old.sourceUrl,
+                    sourceUpdatedAt = maxOf(old.sourceUpdatedAt, profile.sourceUpdatedAt),
+                    lastUpdated = maxOf(old.lastUpdated, profile.lastUpdated),
+                    geoipUrl = if (geoMoved) profile.geoipUrl else old.geoipUrl,
+                    geositeUrl = if (geoMoved) profile.geositeUrl else old.geositeUrl,
+                )
+                list.map { if (it.id == old.id) result else it }
             } else {
                 // Более старый профиль не заменяет новый — если только провайдер не сменил ссылки на геобазы:
                 // новые адреса применяются независимо от LastUpdated (так же делает INCY).
@@ -80,6 +91,45 @@ class RoutingRepository(private val context: Context, private val store: Store) 
             }
         }
         return result
+    }
+
+    /** Сохраняет профиль, отредактированный пользователем, и защищает его от авто-перезаписи. */
+    fun saveEdited(profile: RoutingProfile): RoutingProfile {
+        val edited = profile.copy(userEdited = true)
+        val old = store.routing.value.firstOrNull { it.id == edited.id }
+        store.updateRouting { list ->
+            if (list.any { it.id == edited.id }) list.map { if (it.id == edited.id) edited else it }
+            else list + edited
+        }
+        val geoChanged = old == null || old.geoipUrl != edited.geoipUrl || old.geositeUrl != edited.geositeUrl
+        if (edited.usesCustomGeo && geoChanged) {
+            scope.launch { downloadGeo(edited) }
+        }
+        return edited
+    }
+
+    /** Создаёт новый пользовательский профиль маршрутизации. */
+    fun createCustom(name: String): RoutingProfile {
+        val profile = RoutingProfile(
+            id = UUID.randomUUID().toString().take(12),
+            name = name.trim().ifEmpty { "Мой профиль" },
+            directIp = listOf("geoip:private"),
+            userEdited = true,
+        )
+        store.updateRouting { it + profile }
+        return profile
+    }
+
+    /** Сбрасывает встроенный профиль к стандартным правилам (удаляет пользовательскую копию). */
+    fun resetBuiltIn(id: String) {
+        store.updateRouting { list -> list.filterNot { it.id == id } }
+    }
+
+    /** Снимает пометку ручного редактирования перед принудительным обновлением от провайдера. */
+    fun clearUserEdited(id: String) {
+        store.updateRouting { list ->
+            list.map { if (it.id == id) it.copy(userEdited = false) else it }
+        }
     }
 
     private fun download(url: String): String? {
@@ -130,6 +180,7 @@ class RoutingRepository(private val context: Context, private val store: Store) 
     suspend fun refreshAuto(force: Boolean = false) = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         for (p in store.routing.value) {
+            if (p.userEdited) continue
             val url = p.sourceUrl ?: continue
             if (!force && now - p.sourceUpdatedAt < p.updateIntervalSec * 1000) continue
             val text = download(url) ?: continue

@@ -450,19 +450,11 @@ object XrayConfigBuilder {
             put("tag", PROXY_TAG)
             put("protocol", "vless")
             putJsonObject("settings") {
-                putJsonArray("vnext") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        putJsonArray("users") {
-                            addJsonObject {
-                                put("id", n.secret)
-                                put("encryption", n.params["encryption"].nb() ?: "none")
-                                n.params["flow"].nb()?.let { put("flow", it) }
-                            }
-                        }
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("id", n.secret)
+                put("encryption", n.params["encryption"].nb() ?: "none")
+                n.params["flow"].nb()?.let { put("flow", it) }
             }
             put("streamSettings", stream(n, dialer))
         }
@@ -471,19 +463,10 @@ object XrayConfigBuilder {
             put("tag", PROXY_TAG)
             put("protocol", "vmess")
             putJsonObject("settings") {
-                putJsonArray("vnext") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        putJsonArray("users") {
-                            addJsonObject {
-                                put("id", n.secret)
-                                put("alterId", n.params["aid"]?.toIntOrNull() ?: 0)
-                                put("security", n.params["scy"].nb() ?: "auto")
-                            }
-                        }
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("id", n.secret)
+                put("security", n.params["scy"].nb() ?: "auto")
             }
             put("streamSettings", stream(n, dialer))
         }
@@ -492,13 +475,9 @@ object XrayConfigBuilder {
             put("tag", PROXY_TAG)
             put("protocol", "trojan")
             putJsonObject("settings") {
-                putJsonArray("servers") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        put("password", n.secret)
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("password", n.secret)
             }
             put("streamSettings", stream(n, dialer))
         }
@@ -507,15 +486,10 @@ object XrayConfigBuilder {
             put("tag", PROXY_TAG)
             put("protocol", "shadowsocks")
             putJsonObject("settings") {
-                putJsonArray("servers") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        put("method", n.params["method"].orEmpty())
-                        put("password", n.secret)
-                        put("uot", true)
-                    }
-                }
+                put("address", n.address)
+                put("port", n.port)
+                put("method", n.params["method"].orEmpty())
+                put("password", n.secret)
             }
             putJsonObject("streamSettings") {
                 put("network", "tcp")
@@ -538,14 +512,11 @@ object XrayConfigBuilder {
             put("tag", PROXY_TAG)
             put("protocol", if (n.protocol == Protocol.SOCKS) "socks" else "http")
             putJsonObject("settings") {
-                putJsonArray("servers") {
-                    addJsonObject {
-                        put("address", n.address)
-                        put("port", n.port)
-                        n.params["user"].nb()?.let { user ->
-                            putJsonArray("users") { addJsonObject { put("user", user); put("pass", n.secret) } }
-                        }
-                    }
+                put("address", n.address)
+                put("port", n.port)
+                n.params["user"].nb()?.let { user ->
+                    put("user", user)
+                    put("pass", n.secret)
                 }
             }
             putJsonObject("streamSettings") {
@@ -733,7 +704,7 @@ object XrayConfigBuilder {
                     "routing" -> put(key, if (forTest) testRouting(value as? JsonObject) else patchRouting(value as? JsonObject, oldInbounds, outboundTags, dnsOutTag, o))
                     "outbounds" -> putJsonArray(key) {
                         val ordered = if (forTest) outbounds.sortedBy { o -> if (o["protocol"]?.str() in TEST_SKIP) 1 else 0 } else outbounds
-                        ordered.forEach { add(guardFreedom(stripInsecure(it), o)) }
+                        ordered.forEach { add(guardFreedom(flattenLegacyOutbound(stripInsecure(it)), o)) }
                         if (!hasDirect) add(guardFreedom(buildJsonObject { put("tag", DIRECT_TAG); put("protocol", "freedom") }, o))
                         if (needsBlock && !forTest) addJsonObject { put("tag", BLOCK_TAG); put("protocol", "blackhole") }
                         if (!hasDnsOut && !forTest) addJsonObject { put("tag", DNS_OUT_TAG); put("protocol", "dns") }
@@ -810,6 +781,54 @@ object XrayConfigBuilder {
         val stream = outbound["streamSettings"] as? JsonObject ?: return outbound
         val tls = (stream["tlsSettings"] as? JsonObject)?.takeIf { "allowInsecure" in it } ?: return outbound
         return JsonObject(outbound + ("streamSettings" to JsonObject(stream + ("tlsSettings" to JsonObject(tls - "allowInsecure")))))
+    }
+
+    /** Конвертирует устаревшие vnext/servers/proxySettings в плоский формат Xray-core 26.12.31+. */
+    private fun flattenLegacyOutbound(outbound: JsonObject): JsonObject {
+        val proto = outbound["protocol"]?.str() ?: return outbound
+        val settings = outbound["settings"] as? JsonObject
+        val flatSettings = if (settings != null) when (proto) {
+            "vless", "vmess" -> {
+                val srv = (settings["vnext"] as? JsonArray)?.firstOrNull() as? JsonObject
+                if (srv == null) settings else {
+                    val user = (srv["users"] as? JsonArray)?.firstOrNull() as? JsonObject
+                    val filteredUser = if (user == null) emptyMap() else if (proto == "vmess") user - "alterId" else user
+                    JsonObject((settings - "vnext") + (srv - "users") + filteredUser)
+                }
+            }
+            "trojan", "shadowsocks" -> {
+                val srv = (settings["servers"] as? JsonArray)?.firstOrNull() as? JsonObject
+                if (srv == null) settings else {
+                    val filtered = if (proto == "shadowsocks") srv - "uot" else srv
+                    JsonObject((settings - "servers") + filtered)
+                }
+            }
+            "socks", "http" -> {
+                val srv = (settings["servers"] as? JsonArray)?.firstOrNull() as? JsonObject
+                if (srv == null) settings else {
+                    val user = (srv["users"] as? JsonArray)?.firstOrNull() as? JsonObject
+                    val userFields = user.orEmpty()
+                    JsonObject((settings - "servers") + (srv - "users") + userFields)
+                }
+            }
+            else -> settings
+        } else null
+
+        var updated = if (flatSettings != null && flatSettings !== settings) {
+            JsonObject(outbound + ("settings" to flatSettings))
+        } else outbound
+
+        val proxySettings = updated["proxySettings"] as? JsonObject
+        val dialerTag = proxySettings?.get("tag")?.str()?.nb()
+        if (proxySettings != null) {
+            val stream = (updated["streamSettings"] as? JsonObject).orEmpty()
+            val sockopt = (stream["sockopt"] as? JsonObject).orEmpty()
+            val nextStream = if (dialerTag != null && "dialerProxy" !in sockopt) {
+                JsonObject(stream + ("sockopt" to JsonObject(sockopt + ("dialerProxy" to JsonPrimitive(dialerTag)))))
+            } else stream
+            updated = JsonObject((updated - "proxySettings") + ("streamSettings" to nextStream))
+        }
+        return updated
     }
 
     // endregion

@@ -10,8 +10,8 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlretrieve
 from zipfile import ZipFile
 
-VERSION = "26.11.9"
-SOURCE_SHA256 = "39d63a156955def2143093cceadc95837b4fbdc63bd42289991e9f6ccf0b7e06"
+VERSION = "26.12.31"
+SOURCE_SHA256 = "afee48fba6e2e33a7c65e98cfe2089159bfbd624e787bb6ca16effe3dd3a17c9"
 MOBILE = "v0.0.0-20261011034528-197770444867"
 SCRIPTS = Path(__file__).resolve().parent
 

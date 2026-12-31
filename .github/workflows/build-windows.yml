@@ -1,0 +1,130 @@
+name: Build Windows RVC
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Release tag with RVC-windows-<version>-source.zip'
+        required: true
+        default: 'windows-v1.2.6'
+      version:
+        description: 'Desktop version (e.g. 1.2.6)'
+        required: true
+        default: '1.2.6'
+      publish_release:
+        description: 'Publish GitHub release windows-v<version>'
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc
+
+      - name: Download and unpack source archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /d/rvc-src /d/rvc-work
+          gh release download "${{ inputs.source_tag }}" --repo "$GITHUB_REPOSITORY" \
+            --pattern "RVC-windows-${{ inputs.version }}-source.zip" --dir /d/rvc-src
+          unzip -q "/d/rvc-src/RVC-windows-${{ inputs.version }}-source.zip" -d /d/rvc-src
+          rm -rf /d/rvc-work
+          mv "/d/rvc-src/RVC-windows-${{ inputs.version }}" /d/rvc-work
+
+      - name: Build Windows natives (rvc-core.exe, rvcnet.dll, rvc-xray-rust.exe)
+        shell: bash
+        working-directory: /d/rvc-work
+        run: |
+          export PATH="/c/msys64/mingw64/bin:$PATH"
+          sed -i 's/\r$//' desktop/scripts/build-natives.sh
+          chmod +x desktop/scripts/build-natives.sh
+          bash desktop/scripts/build-natives.sh
+          python desktop/scripts/build-xray-rust.py --cache-dir "${RUNNER_TEMP}/rvc-xray-rust-cache"
+
+      - name: Run Rust & Gradle tests and build release distributable
+        shell: bash
+        working-directory: /d/rvc-work
+        run: |
+          export PATH="/c/msys64/mingw64/bin:$PATH"
+          ( cd rust/rvcnet && cargo test --locked )
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew :shared:desktopTest :desktop:test :desktop:createReleaseDistributable "-PrvcDesktopVersion=${{ inputs.version }}" --no-daemon
+
+      - name: Package portable ZIP & update manifest
+        shell: pwsh
+        working-directory: D:\rvc-work
+        run: |
+          $appDir = "D:\rvc-work\desktop\build\compose\binaries\main-release\app\RVC"
+          try {
+            & desktop\installer\build-cds.ps1 -AppDir $appDir
+          } catch {
+            Write-Warning "AppCDS build skipped in headless CI: $_"
+          }
+          & desktop\installer\build-portable.ps1 -Version "${{ inputs.version }}" -AppDir $appDir -OutDir "D:\rvc-work\dist"
+          Copy-Item "D:\rvc-work\dist\RVC-windows-${{ inputs.version }}-portable.zip" "D:\rvc-work\dist\RVC-windows.zip" -Force
+          @'
+          - Редактирование правил маршрутизации: теперь можно изменять, добавлять и удалять правила для пользовательских профилей и профилей провайдера.
+          - Обновление VPN-ядер и зависимостей: Xray-core v26.12.31, xray-rust v0.13.0, AmneziaWG v3.1.20261221, обновлённые базы geoip/geosite и библиотеки Compose/Kotlin.
+          '@ | Set-Content -Path "D:\rvc-work\notes-windows.txt" -Encoding UTF8
+          $env:PYTHONIOENCODING = "utf-8"
+          python scripts\make-windows-update.py "${{ inputs.version }}" dist $env:GITHUB_REPOSITORY notes-windows.txt
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        working-directory: /d/rvc-work
+        run: |
+          cp /d/rvc-src/RVC-windows-${{ inputs.version }}-source.zip dist/
+          ( cd dist && sha256sum "RVC-windows.zip" "RVC-windows-${{ inputs.version }}-source.zip" > SHA256SUMS )
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rvc-windows-amd64
+          path: |
+            /d/rvc-work/dist/RVC-windows.zip
+            /d/rvc-work/dist/update-windows.json
+            /d/rvc-work/dist/SHA256SUMS
+
+      - name: Publish Windows GitHub release
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        working-directory: /d/rvc-work
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="windows-v${{ inputs.version }}"
+          FILES=(
+            "dist/RVC-windows.zip"
+            "dist/update-windows.json"
+            "dist/SHA256SUMS"
+          )
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "RVC Windows ${{ inputs.version }}" --notes-file notes-windows.txt --latest=false
+          else
+            gh release create "$TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --target "${{ github.sha }}" --title "RVC Windows ${{ inputs.version }}" --notes-file notes-windows.txt --latest=false
+          fi

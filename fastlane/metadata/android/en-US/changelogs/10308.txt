@@ -1,0 +1,4 @@
+- Routing: Added rule editing for custom profiles and provider routing profiles.
+- Cores and geo assets: Updated Xray-core v26.12.31, xray-rust v0.13.0, AmneziaWG v3.1.20261221, and geoip/geosite databases.
+- Subscription sharing and QR: Improved QR decoding reliability and LAN peer transfer stability.
+- Dependencies: Updated Gradle 9.9.4, Kotlin 2.5.0, Compose, and rvcnet libraries.

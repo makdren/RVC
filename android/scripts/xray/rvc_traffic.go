@@ -4,25 +4,25 @@ import (
 	"encoding/binary"
 	"strings"
 
-	corestats "github.com/xtls/xray-core/features/stats"
+	corestats "github.com/xtls/xray-core/app/stats"
 )
 
 // QueryOutboundTrafficTotals resets the outbound counters and returns
 // two little-endian int64s: bytes sent, then bytes received.
 func (x *CoreController) QueryOutboundTrafficTotals() []byte {
-	x.coreMutex.Lock()
-	defer x.coreMutex.Unlock()
-	if x.statsManager == nil {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if x.stats == nil {
 		return nil
 	}
-	up, down := sumOutboundTraffic(x.statsManager)
+	up, down := sumOutboundTraffic(x.stats)
 	result := make([]byte, 16)
 	binary.LittleEndian.PutUint64(result[:8], uint64(up))
 	binary.LittleEndian.PutUint64(result[8:], uint64(down))
 	return result
 }
 
-func sumOutboundTraffic(manager corestats.Manager) (up, down int64) {
+func sumOutboundTraffic(manager *corestats.Instance) (up, down int64) {
 	manager.VisitCounters(func(name string, counter corestats.Counter) bool {
 		name, ok := strings.CutPrefix(name, "outbound>>>")
 		if !ok {

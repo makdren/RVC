@@ -6,6 +6,35 @@ outline: [2, 2]
 
 All versions and release files are available on [GitHub Releases](https://github.com/makdren/RVC/releases). New updates are announced via a banner on the app's home screen.
 
+## 1.3.8 <Badge type="tip" text="latest" /> {#v1-3-8}
+
+*December 31, 2026 · Android & Android TV*
+
+- **Editable routing profiles:** Edit, add, and remove routing rules for both custom profiles and provider routing profiles.
+- **Updated cores and geo assets:** `Xray-core v26.12.31` (`AndroidLibXrayLite`), `xray-rust v0.13.0`, `AmneziaWG v3.1.20261221`, and refreshed `geoip.dat` / `geosite.dat`.
+- **Subscription sharing & QR:** Improved QR decoding reliability and LAN peer transfer stability.
+- **Dependency updates:** Gradle 9.9.4, Kotlin 2.5.0, Compose, and `rvcnet` libraries.
+
+## macOS 1.2.7 <Badge type="info" text="macOS" /> {#macos-1-2-7}
+
+*December 31, 2026 · macOS (Apple Silicon)*
+
+- **Editable routing profiles:** Edit, add, and remove routing rules for custom and provider routing profiles.
+- **Updated cores and dependencies:** `Xray-core v26.12.31`, `AmneziaWG v3.1.20261221`, refreshed `geoip.dat` / `geosite.dat`, `rvcnet`, and Kotlin/Compose.
+
+## Windows 1.2.6 <Badge type="info" text="Windows" /> {#windows-1-2-6}
+
+*December 31, 2026 · Windows (Portable)*
+
+- **Editable routing profiles:** Edit, add, and remove routing rules for custom and provider routing profiles.
+- **Updated cores and dependencies:** `Xray-core v26.12.31`, `xray-rust v0.13.0`, `AmneziaWG v3.1.20261221`, refreshed geo assets, `rvcnet`, and Kotlin/Compose.
+
+## Linux 1.2.6 <Badge type="info" text="Linux" /> {#linux-1-2-6}
+
+*December 31, 2026 · Linux (.deb and portable tar.gz)*
+
+- Synced routing profile editing and core updates (`Xray-core v26.12.31`, `AmneziaWG v3.1.20261221`, `rvcnet`, Kotlin/Compose) with Desktop 1.2.6.
+
 ## macOS 1.2.6 <Badge type="info" text="macOS" /> {#macos-1-2-6}
 
 *December 29, 2026 · macOS (Apple Silicon)*
@@ -16,7 +45,7 @@ All versions and release files are available on [GitHub Releases](https://github
 - **Sharing subscriptions from your phone:** Improved QR code scanning, stopped the Mac from disappearing in nearby device discovery, and fixed window redrawing when pressing "New code".
 - **Stability:** Fixed an unexpected crash while VPN is active.
 
-## 1.3.7 <Badge type="tip" text="latest" /> {#v1-3-7}
+## 1.3.7 {#v1-3-7}
 
 *December 28, 2026 · Android & Android TV*
 
