@@ -57,7 +57,7 @@ jobs:
 
       - name: Build Windows natives (rvc-core.exe, rvcnet.dll, rvc-xray-rust.exe)
         shell: bash
-        working-directory: /d/rvc-work
+        working-directory: D:\rvc-work
         run: |
           export PATH="/c/msys64/mingw64/bin:/d/a/_temp/msys64/mingw64/bin:$PATH"
           command -v gcc
@@ -68,7 +68,7 @@ jobs:
 
       - name: Run Rust & Gradle tests and build release distributable
         shell: bash
-        working-directory: /d/rvc-work
+        working-directory: D:\rvc-work
         run: |
           export PATH="/c/msys64/mingw64/bin:/d/a/_temp/msys64/mingw64/bin:$PATH"
           ( cd rust/rvcnet && cargo test --locked )
@@ -97,7 +97,7 @@ jobs:
 
       - name: Generate SHA256SUMS
         shell: bash
-        working-directory: /d/rvc-work
+        working-directory: D:\rvc-work
         run: |
           cp /d/rvc-src/RVC-windows-${{ inputs.version }}-source.zip dist/
           ( cd dist && sha256sum "RVC-windows.zip" "RVC-windows-${{ inputs.version }}-source.zip" > SHA256SUMS )
@@ -113,7 +113,7 @@ jobs:
       - name: Publish Windows GitHub release
         if: ${{ inputs.publish_release }}
         shell: bash
-        working-directory: /d/rvc-work
+        working-directory: D:\rvc-work
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
